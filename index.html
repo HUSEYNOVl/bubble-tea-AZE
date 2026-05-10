@@ -1,0 +1,2353 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURUM TEA — Crafted in Every Layer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #050505;
+      --bg2: #08080A;
+      --gold: #D4920A;
+      --rose: #FF8C69;
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.52);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: auto; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CURSOR ── */
+    #cur {
+      position: fixed; width: 6px; height: 6px;
+      background: var(--gold); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform .1s;
+    }
+    #cur-ring {
+      position: fixed; width: 28px; height: 28px;
+      border: 1px solid rgba(212,146,10,.35); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: width .25s, height .25s, border-color .25s;
+    }
+    body:has(a:hover) #cur-ring,
+    body:has(button:hover) #cur-ring { width: 44px; height: 44px; border-color: rgba(212,146,10,.7); }
+
+    /* ── SCROLL PROGRESS BAR ── */
+    #progress-bar {
+      position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--rose));
+      z-index: 1002; transition: none;
+    }
+
+    /* ── LOADER ── */
+    #loader {
+      position: fixed; inset: 0; z-index: 2000;
+      background: var(--bg);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 24px;
+      transition: opacity .8s ease, visibility .8s ease;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .loader-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px; font-weight: 600; letter-spacing: .18em;
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .loader-bar-wrap {
+      width: 200px; height: 1px;
+      background: rgba(255,255,255,.08); position: relative; overflow: hidden;
+    }
+    #loader-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--rose));
+      width: 0%; transition: width .15s ease;
+    }
+    .loader-pct {
+      font-size: 11px; letter-spacing: .15em;
+      color: var(--muted);
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      height: 54px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px;
+      opacity: 0; transform: translateY(-4px);
+      transition: opacity .5s ease, transform .5s ease,
+                  background .5s ease, border-color .5s ease;
+      border-bottom: 1px solid transparent;
+    }
+    nav.show {
+      opacity: 1; transform: none;
+      background: rgba(5,5,5,.78);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border-bottom-color: rgba(212,146,10,.07);
+    }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px; font-weight: 600; letter-spacing: .14em;
+      color: var(--text); text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      font-family: 'Syne', sans-serif;
+      font-size: 12.5px; font-weight: 500; letter-spacing: .05em;
+      color: var(--muted); text-decoration: none;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      font-size: 12px; font-weight: 600; letter-spacing: .09em;
+      text-transform: uppercase; color: var(--text); text-decoration: none;
+      padding: 8px 22px; border-radius: 100px;
+      border: 1px solid transparent;
+      background: linear-gradient(var(--bg), var(--bg)) padding-box,
+                  linear-gradient(135deg, var(--gold), var(--rose)) border-box;
+      transition: background .3s, box-shadow .3s;
+    }
+    .nav-cta:hover {
+      background: linear-gradient(rgba(212,146,10,.12), rgba(255,140,105,.08)) padding-box,
+                  linear-gradient(135deg, var(--gold), var(--rose)) border-box;
+      box-shadow: 0 0 24px rgba(212,146,10,.22);
+    }
+
+    /* ── SCROLLYTELLING CONTAINER ── */
+    .scroll-wrap { height: 600vh; position: relative; }
+
+    .sticky-scene {
+      position: sticky; top: 0;
+      height: 100vh; width: 100%;
+      overflow: hidden;
+    }
+
+    /* ── CANVAS ── */
+    #seq-canvas {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      display: block;
+    }
+
+    /* ── AMBIENT GLOW ── */
+    .glow-layer {
+      position: absolute; inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 55% 55% at 50% 55%,
+        rgba(212,146,10,.055) 0%, transparent 70%);
+    }
+
+    /* ── FLOATING PARTICLES ── */
+    .particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .p {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,146,10,.55) 0%, transparent 70%);
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      from { transform: translateY(105vh) scale(.4); opacity: 0; }
+      8%   { opacity: .7; }
+      92%  { opacity: .35; }
+      to   { transform: translateY(-10vh) scale(.7); opacity: 0; }
+    }
+
+    /* ── TEXT OVERLAYS ── */
+    .beat {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity, transform;
+    }
+
+    /* Beat 1 — centered hero */
+    #b1 {
+      inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end;
+      padding-bottom: 10vh; text-align: center;
+    }
+
+    /* Beat 2 — left */
+    #b2 {
+      top: 50%; left: 5%;
+      transform: translateY(-50%);
+      max-width: 310px;
+    }
+
+    /* Beat 3 — right */
+    #b3 {
+      top: 50%; right: 5%;
+      transform: translateY(-50%);
+      max-width: 310px; text-align: right;
+    }
+
+    /* Beat 4 — bottom center */
+    #b4 {
+      bottom: 8vh; left: 50%;
+      transform: translateX(-50%);
+      text-align: center; width: 100%;
+    }
+
+    /* Beat 5 — full centered CTA */
+    #b5 {
+      inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end;
+      padding-bottom: 10vh; text-align: center;
+    }
+
+    /* ── TYPOGRAPHY ── */
+    .eyebrow {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: .22em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 14px;
+    }
+
+    .heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700; line-height: 1.0; letter-spacing: -.01em;
+      background: linear-gradient(150deg,
+        rgba(255,255,255,.95) 0%,
+        rgba(255,200,160,.82) 60%,
+        rgba(255,140,105,.7) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 18px;
+    }
+
+    .h-hero  { font-size: clamp(52px, 7vw, 96px); }
+    .h-large { font-size: clamp(36px, 4.5vw, 64px); }
+    .h-med   { font-size: clamp(28px, 3.5vw, 48px); }
+
+    .tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(16px, 2vw, 22px);
+      font-weight: 300; font-style: italic;
+      color: var(--muted); margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .body-copy {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px; font-weight: 400;
+      color: rgba(255,255,255,.42);
+      line-height: 1.75; max-width: 340px;
+    }
+    #b1 .body-copy, #b5 .body-copy { margin: 0 auto; }
+
+    .beat-list {
+      list-style: none; margin-top: 20px;
+    }
+    .beat-list li {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px; color: rgba(255,255,255,.38);
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(255,255,255,.05);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .beat-list li::before {
+      content: ''; width: 3px; height: 3px;
+      border-radius: 50%; background: var(--gold); flex-shrink: 0;
+    }
+    #b3 .beat-list li { justify-content: flex-end; flex-direction: row-reverse; }
+
+    /* ── INGREDIENT CHIPS (beat 4) ── */
+    .chips {
+      display: flex; gap: 10px; justify-content: center;
+      flex-wrap: wrap; margin-top: 24px;
+    }
+    .chip {
+      padding: 8px 18px;
+      background: rgba(255,255,255,.025);
+      border: 1px solid rgba(212,146,10,.22);
+      border-radius: 100px;
+      font-family: 'Syne', sans-serif;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: rgba(212,146,10,.8);
+      backdrop-filter: blur(8px);
+    }
+
+    /* ── CTA BUTTONS ── */
+    .btn-primary {
+      display: inline-block;
+      margin-top: 30px;
+      padding: 15px 44px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--rose) 100%);
+      color: #080808; font-family: 'Syne', sans-serif;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase;
+      border-radius: 100px; text-decoration: none;
+      cursor: none; pointer-events: all;
+      transition: transform .3s ease, box-shadow .3s ease;
+      box-shadow: 0 8px 40px rgba(212,146,10,.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 20px 60px rgba(212,146,10,.45);
+    }
+    .btn-secondary {
+      display: block; margin-top: 14px;
+      font-family: 'Syne', sans-serif;
+      font-size: 12px; font-weight: 500;
+      letter-spacing: .08em;
+      color: rgba(255,255,255,.35);
+      text-decoration: underline; text-underline-offset: 4px;
+      cursor: none; pointer-events: all;
+    }
+
+    /* ── POST-SCROLL SECTIONS ── */
+    .section { padding: 120px 60px; }
+
+    .section-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: .22em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 20px;
+    }
+    .section-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(38px, 5vw, 72px);
+      font-weight: 700; letter-spacing: -.01em; line-height: 1.0;
+      color: var(--text); margin-bottom: 0;
+    }
+
+    /* ══════════════════════════════════════════
+       SIGNATURE DRINKS SECTION
+    ══════════════════════════════════════════ */
+    .drinks-section {
+      background: var(--bg);
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+
+    .drinks-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      padding: 100px 72px 60px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .drinks-header-note {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px; font-style: italic; font-weight: 300;
+      color: var(--muted); max-width: 300px;
+      text-align: right; line-height: 1.6; padding-bottom: 4px;
+    }
+
+    .drinks-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      height: 72vh; min-height: 520px;
+    }
+
+    .drink-card {
+      position: relative; overflow: hidden;
+      border-right: 1px solid rgba(255,255,255,.06);
+      cursor: none; display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 48px 44px;
+      transition: flex .6s cubic-bezier(.16,1,.3,1);
+    }
+    .drink-card:last-child { border-right: none; }
+    .drinks-grid:hover .drink-card { flex: 0.72; }
+    .drinks-grid:hover .drink-card:hover { flex: 1.56; }
+
+    /* Per-card background tints */
+    .drink-card--milk {
+      background: radial-gradient(ellipse 80% 70% at 50% 110%,
+        rgba(212,146,10,.18) 0%, #060503 55%);
+    }
+    .drink-card--matcha {
+      background: radial-gradient(ellipse 80% 70% at 50% 110%,
+        rgba(100,175,90,.16) 0%, #040805 55%);
+    }
+    .drink-card--cocoa {
+      background: radial-gradient(ellipse 80% 70% at 50% 110%,
+        rgba(180,90,40,.16) 0%, #070403 55%);
+    }
+
+    /* Orb glow that pulses on hover */
+    .drink-card::before {
+      content: '';
+      position: absolute; width: 340px; height: 340px;
+      border-radius: 50%; filter: blur(80px);
+      bottom: -120px; left: 50%; transform: translateX(-50%);
+      transition: opacity .6s, transform .6s;
+      pointer-events: none; opacity: .55;
+    }
+    .drink-card--milk::before  { background: rgba(212,146,10,.3); }
+    .drink-card--matcha::before{ background: rgba(100,175,90,.28); }
+    .drink-card--cocoa::before { background: rgba(180,90,40,.28); }
+    .drink-card:hover::before  { opacity: .9; transform: translateX(-50%) translateY(-20px); }
+
+    /* Top label */
+    .drink-card-num {
+      position: absolute; top: 36px; left: 44px;
+      font-family: 'Syne', sans-serif;
+      font-size: 10px; font-weight: 700; letter-spacing: .18em;
+      text-transform: uppercase; color: rgba(255,255,255,.2);
+      transition: color .4s;
+    }
+    .drink-card:hover .drink-card-num { color: rgba(255,255,255,.5); }
+
+    /* Category tag */
+    .drink-card-tag {
+      position: absolute; top: 32px; right: 44px;
+      font-family: 'Syne', sans-serif;
+      font-size: 9px; font-weight: 700; letter-spacing: .14em;
+      text-transform: uppercase;
+      padding: 5px 12px; border-radius: 100px;
+      border: 1px solid rgba(255,255,255,.1);
+      color: rgba(255,255,255,.35);
+      backdrop-filter: blur(8px);
+      transition: all .4s;
+    }
+    .drink-card:hover .drink-card-tag {
+      border-color: rgba(255,255,255,.25);
+      color: rgba(255,255,255,.7);
+    }
+
+    /* Main name */
+    .drink-card-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(30px, 3.2vw, 52px);
+      font-weight: 700; line-height: 1.05;
+      color: rgba(255,255,255,.9);
+      margin-bottom: 16px;
+      transition: transform .5s cubic-bezier(.16,1,.3,1);
+    }
+    .drink-card:hover .drink-card-name { transform: translateY(-4px); }
+
+    /* Ingredient pills */
+    .drink-ingredients {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-bottom: 20px;
+      transform: translateY(8px); opacity: 0;
+      transition: transform .5s cubic-bezier(.16,1,.3,1), opacity .4s;
+    }
+    .drink-card:hover .drink-ingredients { transform: none; opacity: 1; }
+    .drink-ing-pill {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px; font-weight: 600; letter-spacing: .08em;
+      color: rgba(255,255,255,.45);
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      padding: 4px 10px; border-radius: 100px;
+    }
+
+    /* Why it tastes special */
+    .drink-card-why {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px; font-style: italic; font-weight: 300;
+      color: rgba(255,255,255,.35); line-height: 1.55;
+      max-width: 280px;
+      transform: translateY(10px); opacity: 0;
+      transition: transform .55s cubic-bezier(.16,1,.3,1) .06s, opacity .4s .06s;
+    }
+    .drink-card:hover .drink-card-why { transform: none; opacity: 1; }
+
+    /* Bottom divider bar */
+    .drink-card-bar {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--rose));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .5s cubic-bezier(.16,1,.3,1);
+    }
+    .drink-card:hover .drink-card-bar { transform: scaleX(1); }
+
+    /* Full menu link */
+    .drinks-menu-link {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 72px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      text-decoration: none;
+      transition: background .3s;
+    }
+    .drinks-menu-link:hover { background: rgba(255,255,255,.015); }
+    .drinks-menu-link-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px; font-weight: 600; font-style: italic;
+      color: rgba(255,255,255,.7);
+      transition: color .3s;
+    }
+    .drinks-menu-link:hover .drinks-menu-link-text { color: rgba(255,255,255,.95); }
+    .drinks-menu-link-arr {
+      font-family: 'Syne', sans-serif;
+      font-size: 12px; font-weight: 700; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--gold);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .drinks-menu-link-arr::after {
+      content: '';
+      display: block; width: 32px; height: 1px;
+      background: var(--gold);
+      transition: width .3s;
+    }
+    .drinks-menu-link:hover .drinks-menu-link-arr::after { width: 56px; }
+
+    /* ══════════════════════════════════════════
+       BRAND STORY SECTION
+    ══════════════════════════════════════════ */
+    .story-section {
+      display: grid; grid-template-columns: 1.1fr 0.9fr;
+      border-top: 1px solid rgba(255,255,255,.06);
+      min-height: 640px;
+    }
+    .story-left {
+      padding: 100px 80px 100px 72px;
+      background: var(--bg2);
+      border-right: 1px solid rgba(255,255,255,.06);
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .story-pull {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(28px, 3.5vw, 50px);
+      font-weight: 600; font-style: italic;
+      line-height: 1.2; color: rgba(255,255,255,.92);
+      margin-bottom: 44px;
+      border-left: 2px solid var(--gold);
+      padding-left: 28px;
+    }
+    .story-body p {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px; color: rgba(255,255,255,.38);
+      line-height: 1.85; margin-bottom: 18px; max-width: 440px;
+    }
+    .story-body p:last-child { margin-bottom: 0; }
+
+    .story-right {
+      padding: 100px 72px 100px 64px;
+      background: var(--bg);
+      display: flex; flex-direction: column;
+      justify-content: center; gap: 0;
+    }
+    .story-fact {
+      padding: 32px 0;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      display: flex; align-items: baseline; gap: 24px;
+      transition: padding-left .3s;
+    }
+    .story-fact:first-child { border-top: 1px solid rgba(255,255,255,.06); }
+    .story-fact:hover { padding-left: 10px; }
+    .story-fact-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(42px, 5vw, 68px);
+      font-weight: 300; line-height: 1;
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; flex-shrink: 0;
+    }
+    .story-fact-info {}
+    .story-fact-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px; font-weight: 700; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .story-fact-desc {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px; color: rgba(255,255,255,.35); line-height: 1.5;
+    }
+
+    .story-divider {
+      height: 1px;
+      background: linear-gradient(90deg, rgba(212,146,10,.4), rgba(255,140,105,.4), transparent);
+    }
+
+    /* ══════════════════════════════════════════
+       INGREDIENT TRANSPARENCY SECTION
+    ══════════════════════════════════════════ */
+    .ingredients-section {
+      background: var(--bg2);
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding: 100px 72px;
+    }
+    .ingredients-header {
+      text-align: center; margin-bottom: 72px;
+    }
+    .ingredients-header .section-heading {
+      font-size: clamp(34px, 4.5vw, 64px);
+    }
+    .ingredients-header p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; font-style: italic; font-weight: 300;
+      color: var(--muted); margin-top: 16px;
+    }
+
+    .ing-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+    .ing-card {
+      background: var(--bg); padding: 44px 36px;
+      position: relative; overflow: hidden;
+      transition: background .4s;
+    }
+    .ing-card:hover { background: #0C0C0A; }
+    .ing-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--rose));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .5s cubic-bezier(.16,1,.3,1);
+    }
+    .ing-card:hover::before { transform: scaleX(1); }
+
+    .ing-icon {
+      width: 40px; height: 40px; margin-bottom: 28px;
+      opacity: .7; transition: opacity .3s;
+    }
+    .ing-card:hover .ing-icon { opacity: 1; }
+
+    .ing-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px; font-weight: 600;
+      color: rgba(255,255,255,.88); margin-bottom: 10px;
+    }
+    .ing-desc {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px; color: rgba(255,255,255,.32);
+      line-height: 1.7; margin-bottom: 24px;
+    }
+    .ing-origin {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px; font-weight: 700; letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(212,146,10,.65);
+      border: 1px solid rgba(212,146,10,.2);
+      padding: 5px 12px; border-radius: 100px;
+      display: inline-block;
+      transition: border-color .3s, color .3s;
+    }
+    .ing-card:hover .ing-origin {
+      border-color: rgba(212,146,10,.5);
+      color: rgba(212,146,10,.9);
+    }
+
+    /* ══════════════════════════════════════════
+       SOCIAL PROOF SECTION
+    ══════════════════════════════════════════ */
+    .social-section {
+      background: var(--bg);
+      border-top: 1px solid rgba(255,255,255,.06);
+      overflow: hidden;
+    }
+
+    /* Marquee ticker */
+    .ticker-wrap {
+      padding: 18px 0;
+      background: rgba(212,146,10,.06);
+      border-bottom: 1px solid rgba(212,146,10,.1);
+      overflow: hidden; white-space: nowrap;
+    }
+    .ticker-track {
+      display: inline-flex; gap: 0;
+      animation: ticker 28s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    .ticker-text {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: .16em;
+      text-transform: uppercase; color: rgba(212,146,10,.7);
+      padding: 0 32px;
+    }
+    .ticker-dot { color: rgba(212,146,10,.35); }
+
+    /* Social content */
+    .social-inner { padding: 80px 72px 60px; }
+    .social-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 52px;
+    }
+    .social-handle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; font-style: italic; font-weight: 300;
+      color: var(--muted);
+    }
+
+    /* UGC Grid */
+    .ugc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto;
+      gap: 12px;
+    }
+
+    .ugc-card {
+      border-radius: 12px;
+      overflow: hidden; position: relative;
+      border: 1px solid rgba(255,255,255,.06);
+      transition: border-color .3s, transform .4s cubic-bezier(.16,1,.3,1);
+      cursor: none;
+    }
+    .ugc-card:hover {
+      border-color: rgba(255,255,255,.14);
+      transform: translateY(-4px);
+    }
+
+    /* Video cards */
+    .ugc-card--video {
+      min-height: 280px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 24px;
+    }
+    .ugc-card--video-1 {
+      background: linear-gradient(170deg, #0A0604 0%, #1A0D06 60%, #2A1508 100%);
+    }
+    .ugc-card--video-2 {
+      background: linear-gradient(170deg, #040A06 0%, #061A0A 60%, #082A10 100%);
+    }
+    .ugc-card--video-3 {
+      background: linear-gradient(170deg, #080406 0%, #150610 60%, #200A18 100%);
+    }
+
+    .ugc-play {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px; height: 48px;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .3s, transform .3s;
+    }
+    .ugc-card:hover .ugc-play {
+      background: rgba(255,255,255,.18);
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+    .ugc-play svg { width: 16px; height: 16px; fill: white; margin-left: 2px; }
+
+    .ugc-card-meta {
+      position: relative; z-index: 1;
+    }
+    .ugc-username {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: .08em;
+      color: rgba(255,255,255,.55); margin-bottom: 4px;
+    }
+    .ugc-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px; font-weight: 400; font-style: italic;
+      color: rgba(255,255,255,.8); line-height: 1.4;
+    }
+
+    /* Photo/review cards */
+    .ugc-card--review {
+      padding: 28px 28px 24px;
+      background: #0B0B09;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .ugc-stars {
+      display: flex; gap: 3px;
+    }
+    .ugc-stars span {
+      font-size: 13px; color: var(--gold);
+    }
+    .ugc-review-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px; font-style: italic; font-weight: 400;
+      color: rgba(255,255,255,.75); line-height: 1.55;
+      flex: 1;
+    }
+    .ugc-reviewer {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px; font-weight: 600; letter-spacing: .08em;
+      color: rgba(255,255,255,.28); margin-top: 4px;
+    }
+
+    .social-cta {
+      text-align: center; padding: 52px 0 80px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px; font-style: italic; font-weight: 300;
+      color: rgba(255,255,255,.35);
+    }
+    .social-cta span {
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; font-style: normal; font-weight: 600;
+    }
+
+    /* ══════════════════════════════════════════
+       ORDER BUILDER SECTION
+    ══════════════════════════════════════════ */
+    .builder-section {
+      background: var(--bg2);
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding: 100px 72px;
+    }
+    .builder-inner {
+      display: grid; grid-template-columns: 1fr 420px;
+      gap: 80px; align-items: start;
+      max-width: 1200px; margin: 0 auto;
+    }
+
+    .builder-header { margin-bottom: 52px; }
+
+    .builder-step { margin-bottom: 44px; }
+    .builder-step-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px; font-weight: 700; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 16px; display: flex; align-items: center; gap: 12px;
+    }
+    .builder-step-label::before {
+      content: attr(data-step);
+      width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(212,146,10,.12);
+      border: 1px solid rgba(212,146,10,.3);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 700;
+      color: var(--gold); flex-shrink: 0;
+    }
+
+    .builder-pills {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .b-pill {
+      font-family: 'Syne', sans-serif;
+      font-size: 12px; font-weight: 600; letter-spacing: .05em;
+      padding: 10px 20px; border-radius: 100px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.1);
+      color: rgba(255,255,255,.45);
+      cursor: none; transition: all .25s ease;
+      user-select: none;
+    }
+    .b-pill:hover {
+      border-color: rgba(255,255,255,.22);
+      color: rgba(255,255,255,.7);
+    }
+    .b-pill.active {
+      background: linear-gradient(var(--bg2), var(--bg2)) padding-box,
+                  linear-gradient(135deg, var(--gold), var(--rose)) border-box;
+      border-color: transparent;
+      color: rgba(255,255,255,.92);
+      box-shadow: 0 0 20px rgba(212,146,10,.18);
+    }
+
+    /* Sweetness slider */
+    .sweetness-wrap { padding: 8px 0; }
+    .sweetness-labels {
+      display: flex; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .sweetness-labels span {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px; font-weight: 600; letter-spacing: .1em;
+      color: rgba(255,255,255,.25); text-transform: uppercase;
+    }
+
+    #sweetness-slider {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 2px;
+      background: rgba(255,255,255,.1);
+      border-radius: 2px; outline: none; cursor: none;
+    }
+    #sweetness-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 18px; height: 18px;
+      border-radius: 50%; cursor: none;
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      box-shadow: 0 0 16px rgba(212,146,10,.5);
+      border: 2px solid var(--bg2);
+    }
+    .sweetness-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px; font-weight: 600;
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-top: 10px; display: block;
+    }
+
+    /* Preview panel */
+    .builder-preview {
+      position: sticky; top: 100px;
+      background: var(--bg);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px;
+      padding: 40px 36px;
+    }
+    .preview-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 9px; font-weight: 700; letter-spacing: .2em;
+      text-transform: uppercase; color: rgba(255,255,255,.2);
+      margin-bottom: 28px; display: block;
+    }
+    .preview-cup {
+      width: 90px; height: 110px; margin: 0 auto 32px;
+      position: relative;
+    }
+    .preview-cup svg { width: 100%; height: 100%; }
+
+    .preview-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,.05);
+    }
+    .preview-row:last-of-type { border-bottom: none; }
+    .preview-key {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: rgba(255,255,255,.25);
+    }
+    .preview-val {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; font-weight: 600;
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      transition: opacity .2s;
+    }
+
+    .builder-order-btn {
+      display: block; width: 100%; margin-top: 28px;
+      padding: 15px; text-align: center;
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      color: #060606; font-family: 'Syne', sans-serif;
+      font-size: 13px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; border-radius: 100px;
+      text-decoration: none; cursor: none;
+      transition: transform .3s, box-shadow .3s;
+      box-shadow: 0 8px 36px rgba(212,146,10,.3);
+    }
+    .builder-order-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 48px rgba(212,146,10,.45);
+    }
+
+    /* ══════════════════════════════════════════
+       MOBILE RESPONSIVE
+    ══════════════════════════════════════════ */
+    @media (max-width: 900px) {
+      .drinks-grid { grid-template-columns: 1fr; height: auto; }
+      .drink-card { height: 56vw; min-height: 300px; border-right: none;
+                    border-bottom: 1px solid rgba(255,255,255,.06); }
+      .drinks-grid:hover .drink-card,
+      .drinks-grid:hover .drink-card:hover { flex: 1; }
+      .drink-ingredients, .drink-card-why { opacity: 1; transform: none; }
+
+      .drinks-header, .social-inner, .ingredients-section,
+      .builder-section, .drinks-menu-link { padding-left: 24px; padding-right: 24px; }
+      .flavor-list { padding: 0 24px; }
+
+      .story-section { grid-template-columns: 1fr; }
+      .story-left { padding: 60px 24px; border-right: none; border-bottom: 1px solid rgba(255,255,255,.06); }
+      .story-right { padding: 60px 24px; }
+
+      .ing-grid { grid-template-columns: 1fr 1fr; gap: 2px; }
+
+      .ugc-grid { grid-template-columns: 1fr 1fr; }
+
+      .builder-inner { grid-template-columns: 1fr; gap: 40px; }
+      .builder-preview { position: static; }
+    }
+
+    @media (max-width: 560px) {
+      .drinks-header { flex-direction: column; gap: 20px; padding: 60px 24px 40px; }
+      .drinks-header-note { text-align: left; max-width: 100%; }
+      .ing-grid { grid-template-columns: 1fr; }
+      .ugc-grid { grid-template-columns: 1fr; }
+      .social-header { flex-direction: column; gap: 12px; }
+    }
+
+    /* ── legacy flavor-name still used in old list ── */
+    .flavor-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(22px, 2.8vw, 38px);
+      font-weight: 600; line-height: 1.1;
+      color: rgba(255,255,255,.9);
+      transition: color .3s;
+    }
+    .flavor-row:hover .flavor-name { color: #fff; }
+
+    .flavor-note {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px; font-weight: 400;
+      color: rgba(255,255,255,.35);
+      line-height: 1.65;
+      transition: color .3s;
+    }
+    .flavor-row:hover .flavor-note { color: rgba(255,255,255,.52); }
+
+    .flavor-tag {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: .14em; text-transform: uppercase;
+      color: rgba(212,146,10,.6);
+      border: 1px solid rgba(212,146,10,.2);
+      padding: 6px 14px; border-radius: 100px;
+      white-space: nowrap;
+      transition: border-color .3s, color .3s;
+    }
+    .flavor-row:hover .flavor-tag {
+      border-color: rgba(212,146,10,.55);
+      color: rgba(212,146,10,.9);
+    }
+
+    /* ── CRAFT SECTION ── */
+    .craft-section {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0; min-height: 680px;
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+    .craft-left {
+      padding: 100px 72px;
+      background: var(--bg);
+      display: flex; flex-direction: column; justify-content: space-between;
+      border-right: 1px solid rgba(255,255,255,.06);
+    }
+    .craft-right {
+      background: var(--bg2);
+      padding: 100px 72px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+
+    .craft-stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border: 1px solid rgba(255,255,255,.06);
+      margin-top: 56px;
+    }
+    .craft-stat {
+      padding: 40px 36px;
+      border-right: 1px solid rgba(255,255,255,.06);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      position: relative; overflow: hidden;
+    }
+    .craft-stat:nth-child(2n) { border-right: none; }
+    .craft-stat:nth-child(3),
+    .craft-stat:nth-child(4) { border-bottom: none; }
+    .craft-stat::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--rose));
+      opacity: 0; transition: opacity .4s;
+    }
+    .craft-stat:hover::after { opacity: 1; }
+
+    .craft-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(44px, 5.5vw, 72px);
+      font-weight: 300; line-height: 1;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--rose) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: block; margin-bottom: 10px;
+    }
+    .craft-desc {
+      font-family: 'Syne', sans-serif;
+      font-size: 12px; font-weight: 500;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: rgba(255,255,255,.3);
+    }
+
+    .craft-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(26px, 3vw, 40px);
+      font-weight: 600; font-style: italic;
+      line-height: 1.3; color: rgba(255,255,255,.88);
+      margin-bottom: 32px;
+    }
+    .craft-quote span {
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .craft-body {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px; color: rgba(255,255,255,.38);
+      line-height: 1.8; max-width: 380px; margin-bottom: 40px;
+    }
+
+    .craft-origin {
+      padding-top: 40px;
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+    .craft-origin-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: .2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 10px;
+    }
+    .craft-origin-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px; font-weight: 600; color: var(--text);
+      margin-bottom: 4px;
+    }
+    .craft-origin-sub {
+      font-family: 'Syne', sans-serif;
+      font-size: 12px; color: rgba(255,255,255,.3);
+    }
+
+    /* ── FINAL CTA ── */
+    .final-cta {
+      text-align: center;
+      padding: 180px 60px;
+      background: var(--bg);
+      position: relative; overflow: hidden;
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+    .final-cta::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 100%,
+          rgba(212,146,10,.08) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 40% at 50% 50%,
+          rgba(255,140,105,.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .final-cta::after {
+      content: 'AURUM';
+      position: absolute;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(120px, 20vw, 260px);
+      font-weight: 700; letter-spacing: -.03em;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,.03);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      white-space: nowrap; pointer-events: none;
+      z-index: 0;
+    }
+
+    .final-cta > * { position: relative; z-index: 1; }
+
+    .final-eyebrow {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: .22em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 28px; display: block;
+    }
+    .final-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(52px, 8vw, 116px);
+      font-weight: 700; line-height: .95; letter-spacing: -.02em;
+      background: linear-gradient(160deg,
+        rgba(255,255,255,.96) 0%,
+        rgba(255,200,140,.85) 55%,
+        rgba(255,140,105,.75) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 24px;
+    }
+    .final-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(16px, 2vw, 22px);
+      font-style: italic; font-weight: 300;
+      color: rgba(255,255,255,.4); margin-bottom: 8px;
+    }
+
+    /* Footer */
+    footer {
+      padding: 52px 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid rgba(255,255,255,.04);
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px; font-weight: 600; letter-spacing: .1em;
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .footer-links { display: flex; gap: 28px; list-style: none; }
+    .footer-links a {
+      font-size: 12px; color: rgba(255,255,255,.25);
+      text-decoration: none; letter-spacing: .05em;
+      transition: color .2s;
+    }
+    .footer-links a:hover { color: rgba(255,255,255,.55); }
+    .footer-copy { font-size: 11px; color: rgba(255,255,255,.15); letter-spacing: .04em; }
+
+    /* Divider line */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212,146,10,.15), transparent);
+      margin: 0 60px;
+    }
+
+    /* Grain overlay */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 9990;
+      pointer-events: none;
+      opacity: .025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+
+    /* ── LANGUAGE SWITCHER ── */
+    .lang-switcher {
+      display: flex; align-items: center; gap: 2px;
+      margin-left: 20px;
+    }
+    .lang-btn {
+      background: none; border: none; cursor: none;
+      font-family: 'Syne', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: .1em;
+      color: rgba(255,255,255,.28);
+      padding: 5px 8px; border-radius: 4px;
+      transition: color .2s, background .2s;
+      line-height: 1;
+    }
+    .lang-btn:hover { color: rgba(255,255,255,.7); }
+    .lang-btn.active {
+      color: var(--gold);
+      background: rgba(212,146,10,.1);
+    }
+    .lang-sep {
+      color: rgba(255,255,255,.12);
+      font-size: 10px; pointer-events: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      .lang-switcher { margin-left: 8px; }
+      #b2, #b3 { max-width: 45%; }
+      #b2 { left: 2%; }
+      #b3 { right: 2%; }
+      .craft-section { grid-template-columns: 1fr; }
+      .flavor-grid { grid-template-columns: 1fr; }
+      .flavor-item { border-right: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cursor -->
+  <div id="cur"></div>
+  <div id="cur-ring"></div>
+
+  <!-- Progress bar -->
+  <div id="progress-bar"></div>
+
+  <!-- Loader -->
+  <div id="loader">
+    <div class="loader-logo">AURUM TEA</div>
+    <div class="loader-bar-wrap"><div id="loader-fill"></div></div>
+    <div class="loader-pct" id="loader-pct">0%</div>
+  </div>
+
+  <!-- Navbar -->
+  <nav id="navbar">
+    <a class="nav-logo" href="#">AURUM TEA</a>
+    <ul class="nav-links">
+      <li><a href="#flavors" data-i18n="nav.drinks">İçkilər</a></li>
+      <li><a href="#about"   data-i18n="nav.story">Hekayəmiz</a></li>
+      <li><a href="#ingredients" data-i18n="nav.ingredients">Tərkib</a></li>
+      <li><a href="#social"  data-i18n="nav.community">İcma</a></li>
+      <li><a href="#builder" data-i18n="nav.order">Sifariş</a></li>
+    </ul>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="lang-switcher">
+        <button class="lang-btn active" data-lang="az">AZ</button>
+        <span class="lang-sep">|</span>
+        <button class="lang-btn" data-lang="ru">RU</button>
+        <span class="lang-sep">|</span>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <a class="nav-cta" href="#order" data-i18n="nav.cta">İndi Sifariş Et</a>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════
+       SCROLLYTELLING SECTION
+  ═══════════════════════════════════════════ -->
+  <div class="scroll-wrap" id="story">
+    <div class="sticky-scene" id="scene">
+
+      <!-- Canvas for image sequence -->
+      <canvas id="seq-canvas"></canvas>
+
+      <!-- Ambient glow -->
+      <div class="glow-layer"></div>
+
+      <!-- Floating particles -->
+      <div class="particles" id="particles"></div>
+
+      <!-- ── BEAT 1: HERO ── -->
+      <div class="beat" id="b1">
+        <div class="eyebrow" data-i18n="b1.eyebrow">Tanıdırıq</div>
+        <div class="heading h-hero">AURUM TEA</div>
+        <div class="tagline" data-i18n="b1.tagline">Hər qatda əl işi.</div>
+        <p class="body-copy" data-i18n-html="b1.body">
+          Qədim çay mədəniyyəti müasir sənətkarlıqla burada görüşür.<br>
+          Hər fincan — bir ritual. Hər yudum — bir hekayə.
+        </p>
+      </div>
+
+      <!-- ── BEAT 2: ENGINEERING REVEAL ── -->
+      <div class="beat" id="b2">
+        <div class="eyebrow" data-i18n="b2.eyebrow">Sənətkarlıq</div>
+        <div class="heading h-large" data-i18n-html="b2.heading">Dəqiqliklə hazırlanmış,<br>qat-qat.</div>
+        <p class="body-copy" data-i18n="b2.body">
+          Hər fincan birlə seçimdən başlayır: Tayvanın yüksəkdağlıq bağlarından seçilmiş ən yaxşı çay yarpaqları.
+        </p>
+        <ul class="beat-list">
+          <li data-i18n="b2.li1">Əl ilə seçilmiş tək mənşəli yarpaqlar</li>
+          <li data-i18n="b2.li2">Dəqiq 85°C-də dəmlənmiş</li>
+          <li data-i18n="b2.li3">Heç bir güzəşt yoxdur. Heç bir kompromis yoxdur.</li>
+        </ul>
+      </div>
+
+      <!-- ── BEAT 3: PEARLS ── -->
+      <div class="beat" id="b3">
+        <div class="eyebrow" data-i18n="b3.eyebrow">İnci</div>
+        <div class="heading h-large" data-i18n-html="b3.heading">Hər inci<br>bir hekayə danışır.</div>
+        <p class="body-copy" style="margin-left:auto;" data-i18n="b3.body">
+          Hər gün əl ilə yuvarlaqlaşdırılır. Dörd saat yavaş-yavaş bişirilir. Nəticə: misilsiz çeynəmə teksturalı tapioka incilər.
+        </p>
+        <ul class="beat-list">
+          <li data-i18n="b3.li1">Hər səhər əl ilə yuvarlaqlaşdırılır</li>
+          <li data-i18n="b3.li2">Mükəmməl tekstura üçün 4 saatlıq yavaş bişirmə</li>
+          <li data-i18n="b3.li3">Bişirildikdən 2 saat ərzində təqdim edilir</li>
+        </ul>
+      </div>
+
+      <!-- ── BEAT 4: INGREDIENTS ── -->
+      <div class="beat" id="b4">
+        <div class="eyebrow" data-i18n="b4.eyebrow">Tərkib</div>
+        <div class="heading h-med" data-i18n-html="b4.heading">Dadını hiss edə<br>biləcəyiniz tərkib.</div>
+        <p class="body-copy" style="margin:0 auto 0;" data-i18n="b4.body">
+          Premium Tayvan çayı. Üzvi tam süd. Əl ilə yuvarlaqlaşdırılmış incilər. Təbii meyvə konsentratları.
+        </p>
+        <div class="chips">
+          <span class="chip" data-i18n="b4.chip1">Tayvan Yüksəkdağlıq Çayı</span>
+          <span class="chip" data-i18n="b4.chip2">Üzvi Tam Süd</span>
+          <span class="chip" data-i18n="b4.chip3">Əl İşi Tapioka</span>
+          <span class="chip" data-i18n="b4.chip4">Mövsümi Meyvə</span>
+        </div>
+      </div>
+
+      <!-- ── BEAT 5: REASSEMBLY + CTA ── -->
+      <div class="beat" id="b5">
+        <div class="eyebrow" data-i18n="b5.eyebrow">Nəticə</div>
+        <div class="heading h-hero" data-i18n-html="b5.heading">Sənətkarlığın<br>dadını çıxarın.</div>
+        <div class="tagline" data-i18n="b5.tagline">Mükəmməl fincanınızı sifariş edin.</div>
+        <a class="btn-primary" href="#order" data-i18n="b5.primary">Fincanınızı Qurun →</a>
+        <a class="btn-secondary" href="#flavors" data-i18n="b5.secondary">Bütün dadları araşdırın ↓</a>
+      </div>
+
+    </div><!-- /sticky-scene -->
+  </div><!-- /scroll-wrap -->
+
+  <!-- ═══════════════════════════════════════════
+       SIGNATURE DRINKS SECTION
+  ═══════════════════════════════════════════ -->
+  <section class="drinks-section" id="flavors">
+    <div class="drinks-header">
+      <div>
+        <div class="section-label" data-i18n="drinks.label">İmza İçkilər</div>
+        <div class="section-heading" data-i18n-html="drinks.heading">Bizim üç<br>vəsvəsəmiz.</div>
+      </div>
+      <div class="drinks-header-note" data-i18n="drinks.note">
+        Hər içki çəkinmənin bir tədqiqidir — mənşə, temperatur və zamanı bir araya gətirib çıxarılamayana qədər yonulur.
+      </div>
+    </div>
+
+    <div class="drinks-grid">
+      <div class="drink-card drink-card--milk">
+        <div class="drink-card-num">01</div>
+        <div class="drink-card-tag" data-i18n="drinks.c1.tag">İmza</div>
+        <div class="drink-card-name" data-i18n-html="drinks.c1.name">Klassik<br>Süd Çayı</div>
+        <div class="drink-ingredients">
+          <span class="drink-ing-pill">Alishan Oolong</span>
+          <span class="drink-ing-pill">Yulaf Südü</span>
+          <span class="drink-ing-pill">Bal İncisi</span>
+          <span class="drink-ing-pill">85°C Dəmləmə</span>
+        </div>
+        <div class="drink-card-why" data-i18n="drinks.c1.why">Bizi tərif edən içki. Balanslaşdırılmış, dərin və inanılmaz hamar — səbri mükafatlandıran bir fincan.</div>
+        <div class="drink-card-bar"></div>
+      </div>
+
+      <div class="drink-card drink-card--matcha">
+        <div class="drink-card-num">02</div>
+        <div class="drink-card-tag" data-i18n="drinks.c2.tag">Mövsümi</div>
+        <div class="drink-card-name" data-i18n-html="drinks.c2.name">Çiyələk<br>Matcha</div>
+        <div class="drink-ingredients">
+          <span class="drink-ing-pill">Seremonial Matcha</span>
+          <span class="drink-ing-pill">Təzə Çiyələk</span>
+          <span class="drink-ing-pill">Kokos Südü</span>
+          <span class="drink-ing-pill">Soyuq Presslənmiş</span>
+        </div>
+        <div class="drink-card-why" data-i18n="drinks.c2.why">Hər yudumda canlı kontrast. A sinif matchanın torpaq lətafəti yetişmiş, günəşdən istilik alan çiyələklə toqquşur.</div>
+        <div class="drink-card-bar"></div>
+      </div>
+
+      <div class="drink-card drink-card--cocoa">
+        <div class="drink-card-num">03</div>
+        <div class="drink-card-tag" data-i18n="drinks.c3.tag">Əziz</div>
+        <div class="drink-card-name" data-i18n-html="drinks.c3.name">Tünd<br>Kakao</div>
+        <div class="drink-ingredients">
+          <span class="drink-ing-pill">72% Kakao</span>
+          <span class="drink-ing-pill">Assam Qara Çayı</span>
+          <span class="drink-ing-pill">Karamel Tapioka</span>
+          <span class="drink-ing-pill">Ağır Qaymaq</span>
+        </div>
+        <div class="drink-card-why" data-i18n="drinks.c3.why">Acı-şirin. Bağışlanmaz dərəcədə zəngin. Heç bir şeyin bəs gəlmədiyi nadir anlar üçün yaradılmış içki.</div>
+        <div class="drink-card-bar"></div>
+      </div>
+    </div>
+
+    <a class="drinks-menu-link" href="#builder">
+      <div class="drinks-menu-link-text" data-i18n="drinks.link.text">Tam menyu və mükəmməl fincanınızı qurun</div>
+      <div class="drinks-menu-link-arr" data-i18n="drinks.link.arr">İndi Sifariş Et</div>
+    </a>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       BRAND STORY SECTION
+  ═══════════════════════════════════════════ -->
+  <section class="story-section" id="about">
+    <div class="story-left">
+      <div class="section-label" style="margin-bottom:24px;" data-i18n="story.label">Hekayəmiz</div>
+      <div class="story-pull" data-i18n-html="story.pull">
+        "Biz bir çay dükanı açmadıq.<br>Biz bir ritual açdıq."
+      </div>
+      <div class="story-body">
+        <p data-i18n="story.p1">AURUM tək bir vəsvəsə ilə başladı: Asiyanın ən sevimli içkilərindən biri olan qabarcıqlı çay niyə bu qədər nadir hallarda potensialına cavab verir? Bu suruya qısa yollarla deyil, mənbəyi ilə cavab verməyə çalışdıq.</p>
+        <p data-i18n="story.p2">İstifadə etdiyimiz hər yarpaq Tayvanın mərkəzindəki 2.000 metrdən yuxarı bağlarda əl ilə yığılır. O hündürlükdə soyuq gecələr böyüməni yavaşladır və lətafəti dəniz səviyyəsindən aşağıda əldə edilə bilməyəcək bir şeyə konsentrasiya edir.</p>
+        <p data-i18n="story.p3">İnclərimiz hər səhər əl ilə yuvarlaqlaşdırılır. Südümüz tək bir üzvi fermasından gəlir. Heç nə əvvəlki gün hazırlanmır. Hər fincan AURUM-un vədidir — ya da ümumiyyətlə fincan deyil.</p>
+      </div>
+    </div>
+
+    <div class="story-right">
+      <div class="section-label" style="margin-bottom:32px;" data-i18n="story.facts">Rəqəmlər</div>
+      <div class="story-fact">
+        <div class="story-fact-num">2,400<span style="font-size:.45em;vertical-align:super;">m</span></div>
+        <div class="story-fact-info">
+          <div class="story-fact-label" data-i18n="story.f1.label">Yüksəklik</div>
+          <div class="story-fact-desc" data-i18n="story.f1.desc">Çay bağlarımızın dəniz səviyyəsindən yüksəkliyi</div>
+        </div>
+      </div>
+      <div class="story-fact">
+        <div class="story-fact-num">1987</div>
+        <div class="story-fact-info">
+          <div class="story-fact-label" data-i18n="story.f2.label">Tarixdən Bəri</div>
+          <div class="story-fact-desc" data-i18n="story.f2.desc">Qurucu ailəmizin Tayvandan təchizat almağa başladığı il</div>
+        </div>
+      </div>
+      <div class="story-fact">
+        <div class="story-fact-num">48<span style="font-size:.45em;vertical-align:baseline;margin-left:2px;">hrs</span></div>
+        <div class="story-fact-info">
+          <div class="story-fact-label" data-i18n="story.f3.label">Fermadan Fincanadək</div>
+          <div class="story-fact-desc" data-i18n="story.f3.desc">Hasıllatdan əllərinizə çatana qədər maksimum müddət</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="story-divider"></div>
+
+  <!-- ═══════════════════════════════════════════
+       INGREDIENT TRANSPARENCY
+  ═══════════════════════════════════════════ -->
+  <section class="ingredients-section" id="ingredients">
+    <div class="ingredients-header">
+      <div class="section-label" data-i18n="ing.label">Şəffaflıq</div>
+      <div class="section-heading" data-i18n-html="ing.heading">Heç nə gizli deyil.<br>Heç nə süni deyil.</div>
+      <p data-i18n="ing.sub">Hər tərkibi sadalayırıq. Hər birini qəsdən seçirik.</p>
+    </div>
+
+    <div class="ing-grid">
+      <div class="ing-card">
+        <svg class="ing-icon" viewBox="0 0 40 40" fill="none"><path d="M8 14h24l-3 16H11L8 14z" stroke="rgba(212,146,10,.7)" stroke-width="1.5" fill="none"/><path d="M14 14c0-4 3-7 6-7s6 3 6 7" stroke="rgba(212,146,10,.5)" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M32 18c3 0 5 1.5 5 4s-2 4-5 4" stroke="rgba(212,146,10,.4)" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+        <div class="ing-name" data-i18n="ing.c1.name">Yüksəkdağlıq Çayı</div>
+        <div class="ing-desc" data-i18n="ing.c1.desc">2.400 m yüksəkliyindəki tək mənşəli bağlarda əl ilə yığılır. Soyuq gecələr pollifenolları artırır və acılığı azaldır — qarışıq yoxdur, güzəşt yoxdur.</div>
+        <div class="ing-origin" data-i18n="ing.c1.origin">Alishan, Tayvan</div>
+      </div>
+      <div class="ing-card">
+        <svg class="ing-icon" viewBox="0 0 40 40" fill="none"><rect x="12" y="10" width="16" height="22" rx="3" stroke="rgba(212,146,10,.7)" stroke-width="1.5" fill="none"/><path d="M16 10V7h8v3" stroke="rgba(212,146,10,.5)" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M16 20h8" stroke="rgba(212,146,10,.4)" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <div class="ing-name" data-i18n="ing.c2.name">Üzvi Tam Süd</div>
+        <div class="ing-desc" data-i18n="ing.c2.desc">Tək sertifikatlı üzvi süd fermasından. Heç vaxt UHT, heç vaxt homojenizasiya. Yağ miqdarı lətafəti başqa heç nəyin edə bilməyəcəyi şəkildə daşıyır.</div>
+        <div class="ing-origin" data-i18n="ing.c2.origin">Yerli Ferma, Hər Gün</div>
+      </div>
+      <div class="ing-card">
+        <svg class="ing-icon" viewBox="0 0 40 40" fill="none"><circle cx="12" cy="26" r="5" stroke="rgba(212,146,10,.7)" stroke-width="1.5" fill="none"/><circle cx="28" cy="26" r="5" stroke="rgba(212,146,10,.6)" stroke-width="1.5" fill="none"/><circle cx="20" cy="14" r="5" stroke="rgba(212,146,10,.5)" stroke-width="1.5" fill="none"/></svg>
+        <div class="ing-name" data-i18n="ing.c3.name">Əl İlə Yuvarlaqlaşdırılmış Tapioka</div>
+        <div class="ing-desc" data-i18n="ing.c3.desc">Hər səhər təzə hazırlanır. Xam qamış şəkər şərbətində dörd saat yavaş-yavaş bişirilir. Bişirildikdən 2 saat ərzində təqdim edilir — heç vaxt soyudulmur, yenidən qızdırılmır.</div>
+        <div class="ing-origin" data-i18n="ing.c3.origin">Daxili İstehsal, Hər Gün</div>
+      </div>
+      <div class="ing-card">
+        <svg class="ing-icon" viewBox="0 0 40 40" fill="none"><path d="M20 6l8 14H12L20 6z" stroke="rgba(212,146,10,.7)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M12 20l8 14 8-14" stroke="rgba(212,146,10,.5)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><line x1="20" y1="6" x2="20" y2="34" stroke="rgba(212,146,10,.3)" stroke-width="1" stroke-dasharray="2 3"/></svg>
+        <div class="ing-name" data-i18n="ing.c4.name">Xam Çöl Balı</div>
+        <div class="ing-desc" data-i18n="ing.c4.desc">Fermentləri qorumaq üçün süzülmədən soyuq qablaşdırılır. Əsas şirinləşdirici kimi istifadə edilir — heç vaxt təmizlənmiş şəkər yoxdur.</div>
+        <div class="ing-origin" data-i18n="ing.c4.origin">Süzülmədən, Soyuq Qablaşdırılmış</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SOCIAL PROOF
+  ═══════════════════════════════════════════ -->
+  <section class="social-section" id="social">
+    <div class="ticker-wrap">
+      <div class="ticker-track" id="ticker-track">
+        <span class="ticker-text" data-i18n="ticker.t1">10.000+ MÜŞTƏRİ SEVİR</span><span class="ticker-dot"> · </span>
+        <span class="ticker-text" data-i18n="ticker.t2">4.9 ★ ORTALAMA REYTİNQ</span><span class="ticker-dot"> · </span>
+        <span class="ticker-text" data-i18n="ticker.t3">VOGUE ASIA'DA YAYIMLANIB</span><span class="ticker-dot"> · </span>
+        <span class="ticker-text" data-i18n="ticker.t4">2024-ÜN ƏN YAXŞI QABARCIQLI ÇAYI</span><span class="ticker-dot"> · </span>
+        <span class="ticker-text" data-i18n="ticker.t5">2 MİLYONDAN ÇOXU TİKTOK GÖRÜNTÜLƏMƏSİ</span><span class="ticker-dot"> · </span>
+        <span class="ticker-text" data-i18n="ticker.t1">10.000+ MÜŞTƏRİ SEVİR</span><span class="ticker-dot"> · </span>
+        <span class="ticker-text" data-i18n="ticker.t2">4.9 ★ ORTALAMA REYTİNQ</span><span class="ticker-dot"> · </span>
+        <span class="ticker-text" data-i18n="ticker.t3">VOGUE ASIA'DA YAYIMLANIB</span><span class="ticker-dot"> · </span>
+        <span class="ticker-text" data-i18n="ticker.t4">2024-ÜN ƏN YAXŞI QABARCIQLI ÇAYI</span><span class="ticker-dot"> · </span>
+        <span class="ticker-text" data-i18n="ticker.t5">2 MİLYONDAN ÇOXU TİKTOK GÖRÜNTÜLƏMƏSİ</span><span class="ticker-dot"> · </span>
+      </div>
+    </div>
+
+    <div class="social-inner">
+      <div class="social-header">
+        <div>
+          <div class="section-label" data-i18n="social.label">İcma</div>
+          <div class="section-heading" style="font-size:clamp(30px,4vw,56px);" data-i18n="social.heading">İnsanlar danışır.</div>
+        </div>
+        <div class="social-handle">@aurumtea</div>
+      </div>
+
+      <div class="ugc-grid">
+        <div class="ugc-card ugc-card--video ugc-card--video-1">
+          <div class="ugc-play"><svg viewBox="0 0 16 16"><polygon points="3,1 15,8 3,15"/></svg></div>
+          <div class="ugc-card-meta">
+            <div class="ugc-username">@milktea.diaries · TikTok</div>
+            <div class="ugc-quote" data-i18n="ugc.v1">"Bu, həyatımda içdiyim ən yaxşı qabarcıqlı çaydır."</div>
+          </div>
+        </div>
+        <div class="ugc-card ugc-card--review">
+          <div class="ugc-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+          <div class="ugc-review-text" data-i18n="ugc.r1">"Klassik Süd Çayı hər şeydən fərqlidir. Nə fərqli etdiklərini bilmirəm, amma bu həftə dörd dəfə gəldim."</div>
+          <div class="ugc-reviewer" data-i18n="ugc.r1name">SOFİYA L. — TƏSDİQLƏNMİŞ MÜŞTƏRİ</div>
+        </div>
+        <div class="ugc-card ugc-card--review">
+          <div class="ugc-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+          <div class="ugc-review-text" data-i18n="ugc.r2">"Nəhayət keyfiyyəti ciddi qəbul edən bir brend. Tərkiblər həqiqi olduqda fərqi həqiqətən hiss etmək olar."</div>
+          <div class="ugc-reviewer" data-i18n="ugc.r2name">CEYHUN K. — TƏSDİQLƏNMİŞ MÜŞTƏRİ</div>
+        </div>
+        <div class="ugc-card ugc-card--video ugc-card--video-2">
+          <div class="ugc-play"><svg viewBox="0 0 16 16"><polygon points="3,1 15,8 3,15"/></svg></div>
+          <div class="ugc-card-meta">
+            <div class="ugc-username">@drinkswithme · Instagram</div>
+            <div class="ugc-quote" data-i18n="ugc.v2">"Çiyələk Matcha, fotoqrafiya etdiyim ən gözəl içkidir."</div>
+          </div>
+        </div>
+        <div class="ugc-card ugc-card--review">
+          <div class="ugc-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+          <div class="ugc-review-text" data-i18n="ugc.r3">"Tünd Kakao möhtəşəmdir. Bir fincan içindəki lüks desert kimi dadlanır. Qabarcıqlı çaydan gözləntilərimi tamamilə dəyişdi."</div>
+          <div class="ugc-reviewer" data-i18n="ugc.r3name">ELŞƏN T. — TƏSDİQLƏNMİŞ MÜŞTƏRİ</div>
+        </div>
+        <div class="ugc-card ugc-card--video ugc-card--video-3">
+          <div class="ugc-play"><svg viewBox="0 0 16 16"><polygon points="3,1 15,8 3,15"/></svg></div>
+          <div class="ugc-card-meta">
+            <div class="ugc-username">@teapassion · TikTok</div>
+            <div class="ugc-quote" data-i18n="ugc.v3">"AURUM üçün 45 dəqiqə sürüb getdim. Hər dəqiqəyə dəydi."</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="social-cta" data-i18n-html="social.cta">
+        Anınızı paylaşın → <span>@aurumtea</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       ORDER BUILDER
+  ═══════════════════════════════════════════ -->
+  <section class="builder-section" id="builder">
+    <div class="builder-inner">
+      <div>
+        <div class="builder-header">
+          <div class="section-label" data-i18n="builder.label">Fərdiləşdir</div>
+          <div class="section-heading" style="font-size:clamp(34px,4.5vw,64px);" data-i18n-html="builder.heading">Mükəmməl fincanınızı<br>qurun.</div>
+        </div>
+
+        <div class="builder-step">
+          <div class="builder-step-label" data-step="1" data-i18n="builder.step1">Əsası seçin</div>
+          <div class="builder-pills" id="base-pills">
+            <div class="b-pill active" data-group="base" data-val="classic" data-i18n="builder.base.classic">Klassik Süd Çayı</div>
+            <div class="b-pill" data-group="base" data-val="matcha"  data-i18n="builder.base.matcha">Matcha</div>
+            <div class="b-pill" data-group="base" data-val="fruit"   data-i18n="builder.base.fruit">Meyvə Çayı</div>
+            <div class="b-pill" data-group="base" data-val="cocoa"   data-i18n="builder.base.cocoa">Tünd Kakao</div>
+          </div>
+        </div>
+
+        <div class="builder-step">
+          <div class="builder-step-label" data-step="2" data-i18n="builder.step2">Şirinlik səviyyəsi</div>
+          <div class="sweetness-wrap">
+            <div class="sweetness-labels">
+              <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+            </div>
+            <input type="range" id="sweetness-slider" min="0" max="100" step="25" value="75" />
+            <span class="sweetness-value" id="sweetness-display">75%</span>
+          </div>
+        </div>
+
+        <div class="builder-step">
+          <div class="builder-step-label" data-step="3" data-i18n="builder.step3">Buz səviyyəsi</div>
+          <div class="builder-pills" id="ice-pills">
+            <div class="b-pill" data-group="ice" data-val="none"    data-i18n="builder.ice.none">Buzsuz</div>
+            <div class="b-pill" data-group="ice" data-val="less"    data-i18n="builder.ice.less">Az Buz</div>
+            <div class="b-pill active" data-group="ice" data-val="regular" data-i18n="builder.ice.regular">Normal</div>
+            <div class="b-pill" data-group="ice" data-val="extra"   data-i18n="builder.ice.extra">Çox Buz</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: preview panel -->
+      <div class="builder-preview">
+        <span class="preview-label" data-i18n="builder.preview.label">Fincanınız</span>
+
+        <!-- SVG cup illustration -->
+        <div class="preview-cup">
+          <svg viewBox="0 0 90 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Cup body -->
+            <path d="M15 22h60l-8 76H23L15 22z" fill="url(#cupGrad)" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+            <!-- Liquid layers -->
+            <clipPath id="cupClip">
+              <path d="M15 22h60l-8 76H23L15 22z"/>
+            </clipPath>
+            <rect x="15" y="60" width="60" height="38" fill="url(#liquidGrad)" clip-path="url(#cupClip)" id="liquid-layer"/>
+            <rect x="15" y="50" width="60" height="15" fill="rgba(255,255,255,.08)" clip-path="url(#cupClip)"/>
+            <!-- Pearls -->
+            <g clip-path="url(#cupClip)" id="pearls-layer">
+              <circle cx="32" cy="90" r="5" fill="rgba(30,15,5,.9)" stroke="rgba(212,146,10,.3)" stroke-width="1"/>
+              <circle cx="45" cy="88" r="5" fill="rgba(30,15,5,.9)" stroke="rgba(212,146,10,.3)" stroke-width="1"/>
+              <circle cx="58" cy="90" r="5" fill="rgba(30,15,5,.9)" stroke="rgba(212,146,10,.3)" stroke-width="1"/>
+              <circle cx="38" cy="80" r="4" fill="rgba(30,15,5,.8)" stroke="rgba(212,146,10,.2)" stroke-width="1"/>
+              <circle cx="52" cy="81" r="4" fill="rgba(30,15,5,.8)" stroke="rgba(212,146,10,.2)" stroke-width="1"/>
+            </g>
+            <!-- Lid -->
+            <rect x="12" y="16" width="66" height="8" rx="2" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+            <!-- Straw -->
+            <rect x="48" y="0" width="5" height="40" rx="2.5" fill="rgba(212,146,10,.5)"/>
+            <!-- Gradients -->
+            <defs>
+              <linearGradient id="cupGrad" x1="45" y1="22" x2="45" y2="98" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="rgba(255,255,255,.06)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,.02)"/>
+              </linearGradient>
+              <linearGradient id="liquidGrad" id="liquidGrad" x1="45" y1="50" x2="45" y2="98" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="rgba(212,146,10,.35)" id="liquid-top"/>
+                <stop offset="100%" stop-color="rgba(120,60,10,.6)" id="liquid-bot"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <div class="preview-row">
+          <span class="preview-key" data-i18n="builder.prev.base">Əsas</span>
+          <span class="preview-val" id="prev-base">Klassik Süd Çayı</span>
+        </div>
+        <div class="preview-row">
+          <span class="preview-key" data-i18n="builder.prev.sweet">Şirinlik</span>
+          <span class="preview-val" id="prev-sweet">75%</span>
+        </div>
+        <div class="preview-row">
+          <span class="preview-key" data-i18n="builder.prev.ice">Buz</span>
+          <span class="preview-val" id="prev-ice">Normal</span>
+        </div>
+
+        <a class="builder-order-btn" href="#" data-i18n="builder.orderbtn">Bu Fincanı Sifariş Et →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       CRAFT STATS SECTION
+  ═══════════════════════════════════════════ -->
+  <section class="craft-section" id="craft">
+    <div class="craft-left">
+      <div>
+        <div class="section-label" data-i18n="craft.label">Rəqəmlərə görə</div>
+        <div class="section-heading" data-i18n-html="craft.heading">Vəsvəsəkar<br>dəqiqlik.</div>
+      </div>
+
+      <div class="craft-stats-grid">
+        <div class="craft-stat">
+          <span class="craft-number">4 hrs</span>
+          <div class="craft-desc" data-i18n="craft.s1">İnci bişirmə vaxtı, hər gün</div>
+        </div>
+        <div class="craft-stat">
+          <span class="craft-number">85°C</span>
+          <div class="craft-desc" data-i18n="craft.s2">Dəqiq dəmləmə temperaturu</div>
+        </div>
+        <div class="craft-stat">
+          <span class="craft-number">48 h</span>
+          <div class="craft-desc" data-i18n="craft.s3">Fermadan fincanadək, həmişə</div>
+        </div>
+        <div class="craft-stat">
+          <span class="craft-number">0</span>
+          <div class="craft-desc" data-i18n="craft.s4">Süni ləzzət, heç vaxt</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="craft-right">
+      <div class="craft-quote" data-i18n-html="craft.quote">
+        "Bağçadan fincanadək<br>48 saat içində."
+      </div>
+      <p class="craft-body" data-i18n="craft.body">
+        Yarpaqlarımız Tayvanın Alishan və Lishan bağlarında yığılır — sonra 48 saat ərzində hava yolu ilə gətirilir. Soyuq saxlanma yoxdur. Təzəlikdə güzəşt yoxdur. Bu, AURUM standartıdır.
+      </p>
+      <div class="craft-origin">
+        <div class="craft-origin-label" data-i18n="craft.origin.label">Mənşə</div>
+        <div class="craft-origin-name" data-i18n="craft.origin.name">Alishan, Tayvan — 2.400m</div>
+        <div class="craft-origin-sub" data-i18n="craft.origin.sub">Yüksəkdağlıq tək mənşəli çay bağları</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════════════════════
+       FINAL CTA
+  ═══════════════════════════════════════════ -->
+  <section class="final-cta" id="order">
+    <span class="final-eyebrow" data-i18n="cta.eyebrow">Fincanınız sizi gözləyir</span>
+    <div class="final-heading" data-i18n-html="cta.heading">Sənətkarlığın<br>dadını çıxarın.</div>
+    <div class="final-sub" data-i18n="cta.sub">Mükəmməl fincanınızı sifariş edin. Təzə. Həmişə.</div>
+    <p style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(255,255,255,.28);margin:16px auto 0;max-width:380px;line-height:1.7;" data-i18n="cta.body">
+      Mağazada və çatdırılmayla mövcuddur. Hər fincan sifarişlə hazırlanır, əvvəlcədən deyil.
+    </p>
+    <a class="btn-primary" href="#" style="pointer-events:all;cursor:none;margin-top:48px;" data-i18n="cta.primary">Fincanınızı Qurun →</a>
+    <br>
+    <a class="btn-secondary" href="#flavors" style="display:inline-block;margin-top:18px;" data-i18n="cta.secondary">Bütün dadları araşdırın</a>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════ -->
+  <footer>
+    <div class="footer-logo">AURUM TEA</div>
+    <ul class="footer-links">
+      <li><a href="#">Instagram</a></li>
+      <li><a href="#" data-i18n="footer.menu">Menyu</a></li>
+      <li><a href="#" data-i18n="footer.locations">Məntəqələr</a></li>
+      <li><a href="#" data-i18n="footer.press">Mətbuat</a></li>
+    </ul>
+    <div class="footer-copy" data-i18n="footer.copy">© 2025 Aurum Tea. Niyyətlə yaradılmışdır.</div>
+  </footer>
+
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ── CURSOR ──────────────────────────────
+      const cur = document.getElementById('cur');
+      const ring = document.getElementById('cur-ring');
+      let mx = 0, my = 0, rx = 0, ry = 0;
+
+      document.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        cur.style.left = mx + 'px';
+        cur.style.top  = my + 'px';
+      });
+
+      function animCursor() {
+        rx += (mx - rx) * .12;
+        ry += (my - ry) * .12;
+        ring.style.left = rx + 'px';
+        ring.style.top  = ry + 'px';
+        requestAnimationFrame(animCursor);
+      }
+      animCursor();
+
+      // ── PARTICLES ───────────────────────────
+      const ptc = document.getElementById('particles');
+      for (let i = 0; i < 18; i++) {
+        const d = document.createElement('div');
+        d.className = 'p';
+        const s = 3 + Math.random() * 6;
+        d.style.cssText = `
+          width:${s}px; height:${s}px;
+          left:${Math.random()*100}%;
+          animation-duration:${12 + Math.random()*18}s;
+          animation-delay:-${Math.random()*20}s;
+          opacity:${0.2 + Math.random() * 0.5};
+        `;
+        ptc.appendChild(d);
+      }
+
+      // ── IMAGE SEQUENCE ───────────────────────
+      const TOTAL     = 240;
+      const FOLDER    = 'ezgif-1a61d3de3033189e-png-split';
+      const canvas    = document.getElementById('seq-canvas');
+      const ctx       = canvas.getContext('2d');
+      const images    = new Array(TOTAL);
+      const loaderEl  = document.getElementById('loader');
+      const fillEl    = document.getElementById('loader-fill');
+      const pctEl     = document.getElementById('loader-pct');
+
+      let loaded = 0;
+      let ready  = false;
+      let currentFrame = 0;   // float, lerped
+      let targetFrame  = 0;
+
+      function pad(n) {
+        return String(n).padStart(3, '0');
+      }
+
+      function onLoad() {
+        loaded++;
+        const pct = Math.round((loaded / TOTAL) * 100);
+        fillEl.style.width = pct + '%';
+        pctEl.textContent  = pct + '%';
+        if (loaded === TOTAL) {
+          ready = true;
+          loaderEl.classList.add('hidden');
+          sizeCanvas();
+          drawFrame(0);
+        }
+      }
+
+      // Stagger load batches to avoid network saturation
+      function loadBatch(start, end) {
+        for (let i = start; i < end; i++) {
+          const img = new Image();
+          img.src = `${FOLDER}/ezgif-frame-${pad(i + 1)}.png`;
+          img.onload  = onLoad;
+          img.onerror = onLoad; // count errors too so we don't hang
+          images[i]   = img;
+        }
+      }
+
+      // Load first 30 frames immediately for fast first-render
+      loadBatch(0, 30);
+      // Then load the rest with a short delay
+      setTimeout(() => loadBatch(30, TOTAL), 400);
+
+      // ── CANVAS SIZING ───────────────────────
+      function sizeCanvas() {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+        drawFrame(Math.round(currentFrame));
+      }
+      window.addEventListener('resize', sizeCanvas);
+
+      // ── DRAW FRAME ──────────────────────────
+      function drawFrame(idx) {
+        idx = Math.max(0, Math.min(TOTAL - 1, Math.round(idx)));
+        const img = images[idx];
+        if (!img || !img.complete || !img.naturalWidth) return;
+
+        const cw = canvas.width, ch = canvas.height;
+        const iw = img.naturalWidth, ih = img.naturalHeight;
+
+        // Fill background to match image (sampled from first frame later)
+        ctx.fillStyle = '#050505';
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Contain with generous padding (let the cup breathe)
+        const scale = Math.min(cw / iw, ch / ih) * 0.82;
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = (cw - dw) / 2;
+        const dy = (ch - dh) / 2;
+
+        ctx.drawImage(img, dx, dy, dw, dh);
+      }
+
+      // ── LERP UTIL ───────────────────────────
+      function lerp(a, b, t) { return a + (b - a) * t; }
+
+      // ── SCROLL LOGIC ────────────────────────
+      const scrollWrap = document.getElementById('story');
+      const navbar     = document.getElementById('navbar');
+      const progressBar = document.getElementById('progress-bar');
+
+      // Beat elements
+      const beats = {
+        b1: document.getElementById('b1'),
+        b2: document.getElementById('b2'),
+        b3: document.getElementById('b3'),
+        b4: document.getElementById('b4'),
+        b5: document.getElementById('b5'),
+      };
+
+      // Map progress [0,1] to an opacity value over a window
+      function fadeWindow(p, start, rampIn, rampOut, end) {
+        if (p <= start || p >= end) return 0;
+        if (p < rampIn)  return (p - start) / (rampIn - start);
+        if (p > rampOut) return (end - p) / (end - rampOut);
+        return 1;
+      }
+
+      // slide in from side
+      function slideX(p, start, rampIn, dir) {
+        // dir: 1 = from right, -1 = from left
+        if (p <= start) return dir * 40;
+        if (p >= rampIn) return 0;
+        const t = (p - start) / (rampIn - start);
+        return dir * 40 * (1 - easeOut(t));
+      }
+
+      function slideY(p, start, rampIn, dir) {
+        if (p <= start) return dir * 30;
+        if (p >= rampIn) return 0;
+        const t = (p - start) / (rampIn - start);
+        return dir * 30 * (1 - easeOut(t));
+      }
+
+      function easeOut(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      let scrollY_val = 0;
+      let ticking = false;
+
+      function onScroll() {
+        scrollY_val = window.scrollY;
+        if (!ticking) {
+          requestAnimationFrame(updateScene);
+          ticking = true;
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      // ── MAIN RAF LOOP ───────────────────────
+      function rafLoop() {
+        if (ready) {
+          // Smooth frame interpolation
+          currentFrame = lerp(currentFrame, targetFrame, 0.1);
+          drawFrame(currentFrame);
+        }
+        requestAnimationFrame(rafLoop);
+      }
+      rafLoop();
+
+      function updateScene() {
+        ticking = false;
+
+        const wrapTop  = scrollWrap.offsetTop;
+        const wrapH    = scrollWrap.offsetHeight;
+        const winH     = window.innerHeight;
+        const raw      = (scrollY_val - wrapTop) / (wrapH - winH);
+        const p        = Math.max(0, Math.min(1, raw));
+
+        // ── FRAME INDEX ──
+        targetFrame = p * (TOTAL - 1);
+
+        // ── PROGRESS BAR ──
+        progressBar.style.width = (p * 100) + '%';
+
+        // ── NAVBAR ──
+        if (scrollY_val > 60) {
+          navbar.classList.add('show');
+        } else {
+          navbar.classList.remove('show');
+        }
+
+        // ── BEAT OPACITIES & TRANSFORMS ──
+
+        // Beat 1: 0 → 0.14 peak → 0.18 fade out
+        const o1 = fadeWindow(p, 0, 0.04, 0.13, 0.20);
+        const y1 = slideY(p, 0, 0.06, 1);
+        beats.b1.style.opacity = o1;
+        beats.b1.style.transform = `translateY(${y1}px)`;
+
+        // Beat 2: 0.18 → 0.27 peak → 0.38 → 0.46
+        const o2 = fadeWindow(p, 0.18, 0.27, 0.38, 0.46);
+        const x2 = slideX(p, 0.18, 0.27, -1);
+        beats.b2.style.opacity = o2;
+        beats.b2.style.transform = `translateY(-50%) translateX(${x2}px)`;
+
+        // Beat 3: 0.42 → 0.52 peak → 0.62 → 0.68
+        const o3 = fadeWindow(p, 0.42, 0.52, 0.62, 0.68);
+        const x3 = slideX(p, 0.42, 0.52, 1);
+        beats.b3.style.opacity = o3;
+        beats.b3.style.transform = `translateY(-50%) translateX(${x3}px)`;
+
+        // Beat 4: 0.65 → 0.73 peak → 0.82 → 0.88
+        const o4 = fadeWindow(p, 0.65, 0.73, 0.82, 0.88);
+        const y4 = slideY(p, 0.65, 0.73, 1);
+        beats.b4.style.opacity = o4;
+        beats.b4.style.transform = `translateX(-50%) translateY(${y4}px)`;
+
+        // Beat 5: 0.88 → 0.94 peak → 1.0
+        const o5 = fadeWindow(p, 0.88, 0.95, 0.98, 1.01);
+        const y5 = slideY(p, 0.88, 0.95, 1);
+        beats.b5.style.opacity = o5;
+        beats.b5.style.transform = `translateY(${y5}px)`;
+
+        // Pointer events only when visible
+        Object.values(beats).forEach(b => {
+          b.style.pointerEvents = parseFloat(b.style.opacity) > 0.1 ? 'all' : 'none';
+        });
+      }
+
+      // ── REVEAL ANIMATIONS FOR POST-SCROLL SECTIONS ──
+      const revealEls = document.querySelectorAll(
+        '.flavor-row, .craft-stat, .craft-quote, .craft-body, .craft-origin, .final-heading, .final-sub, .final-eyebrow, .flavors-header-right'
+      );
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.transition = 'opacity .7s ease, transform .7s ease';
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+      revealEls.forEach((el, i) => {
+        el.style.opacity    = '0';
+        el.style.transform  = 'translateY(24px)';
+        el.style.transitionDelay = (i % 3) * 80 + 'ms';
+        observer.observe(el);
+      });
+
+      // Initial call
+      updateScene();
+
+      // ── LANGUAGE SYSTEM ──────────────────────
+      const T = {
+        az: {
+          'nav.drinks':'İçkilər','nav.story':'Hekayəmiz','nav.ingredients':'Tərkib',
+          'nav.community':'İcma','nav.order':'Sifariş','nav.cta':'İndi Sifariş Et',
+
+          'b1.eyebrow':'Tanıdırıq','b1.tagline':'Hər qatda əl işi.',
+          'b1.body':'Qədim çay mədəniyyəti müasir sənətkarlıqla burada görüşür.<br>Hər fincan — bir ritual. Hər yudum — bir hekayə.',
+          'b2.eyebrow':'Sənətkarlıq','b2.heading':'Dəqiqliklə hazırlanmış,<br>qat-qat.',
+          'b2.body':'Hər fincan birlə seçimdən başlayır: Tayvanın yüksəkdağlıq bağlarından seçilmiş ən yaxşı çay yarpaqları.',
+          'b2.li1':'Əl ilə seçilmiş tək mənşəli yarpaqlar','b2.li2':'Dəqiq 85°C-də dəmlənmiş','b2.li3':'Heç bir güzəşt yoxdur. Heç bir kompromis yoxdur.',
+          'b3.eyebrow':'İnci','b3.heading':'Hər inci<br>bir hekayə danışır.',
+          'b3.body':'Hər gün əl ilə yuvarlaqlaşdırılır. Dörd saat yavaş-yavaş bişirilir. Nəticə: misilsiz çeynəmə teksturalı tapioka incilər.',
+          'b3.li1':'Hər səhər əl ilə yuvarlaqlaşdırılır','b3.li2':'Mükəmməl tekstura üçün 4 saatlıq yavaş bişirmə','b3.li3':'Bişirildikdən 2 saat ərzində təqdim edilir',
+          'b4.eyebrow':'Tərkib','b4.heading':'Dadını hiss edə<br>biləcəyiniz tərkib.',
+          'b4.body':'Premium Tayvan çayı. Üzvi tam süd. Əl ilə yuvarlaqlaşdırılmış incilər. Təbii meyvə konsentratları.',
+          'b4.chip1':'Tayvan Yüksəkdağlıq Çayı','b4.chip2':'Üzvi Tam Süd','b4.chip3':'Əl İşi Tapioka','b4.chip4':'Mövsümi Meyvə',
+          'b5.eyebrow':'Nəticə','b5.heading':'Sənətkarlığın<br>dadını çıxarın.','b5.tagline':'Mükəmməl fincanınızı sifariş edin.',
+          'b5.primary':'Fincanınızı Qurun →','b5.secondary':'Bütün dadları araşdırın ↓',
+
+          'drinks.label':'İmza İçkilər','drinks.heading':'Bizim üç<br>vəsvəsəmiz.',
+          'drinks.note':'Hər içki çəkinmənin bir tədqiqidir — mənşə, temperatur və zamanı bir araya gətirib çıxarılamayana qədər yonulur.',
+          'drinks.c1.tag':'İmza','drinks.c1.name':'Klassik<br>Süd Çayı','drinks.c1.why':'Bizi tərif edən içki. Balanslaşdırılmış, dərin və inanılmaz hamar — səbri mükafatlandıran bir fincan.',
+          'drinks.c2.tag':'Mövsümi','drinks.c2.name':'Çiyələk<br>Matcha','drinks.c2.why':'Hər yudumda canlı kontrast. A sinif matchanın torpaq lətafəti yetişmiş, günəşdən istilik alan çiyələklə toqquşur.',
+          'drinks.c3.tag':'Əziz','drinks.c3.name':'Tünd<br>Kakao','drinks.c3.why':'Acı-şirin. Bağışlanmaz dərəcədə zəngin. Heç bir şeyin bəs gəlmədiyi nadir anlar üçün yaradılmış içki.',
+          'drinks.link.text':'Tam menyu və mükəmməl fincanınızı qurun','drinks.link.arr':'İndi Sifariş Et',
+
+          'story.label':'Hekayəmiz','story.pull':'"Biz bir çay dükanı açmadıq.<br>Biz bir ritual açdıq."',
+          'story.p1':'AURUM tək bir vəsvəsə ilə başladı: Asiyanın ən sevimli içkilərindən biri olan qabarcıqlı çay niyə bu qədər nadir hallarda potensialına cavab verir? Bu suruya qısa yollarla deyil, mənbəyi ilə cavab verməyə çalışdıq.',
+          'story.p2':'İstifadə etdiyimiz hər yarpaq Tayvanın mərkəzindəki 2.000 metrdən yuxarı bağlarda əl ilə yığılır. O hündürlükdə soyuq gecələr böyüməni yavaşladır və lətafəti dəniz səviyyəsindən aşağıda əldə edilə bilməyəcək bir şeyə konsentrasiya edir.',
+          'story.p3':'İnclərimiz hər səhər əl ilə yuvarlaqlaşdırılır. Südümüz tək bir üzvi fermasından gəlir. Heç nə əvvəlki gün hazırlanmır. Hər fincan AURUM-un vədidir — ya da ümumiyyətlə fincan deyil.',
+          'story.facts':'Rəqəmlər','story.f1.label':'Yüksəklik','story.f1.desc':'Çay bağlarımızın dəniz səviyyəsindən yüksəkliyi',
+          'story.f2.label':'Tarixdən Bəri','story.f2.desc':'Qurucu ailəmizin Tayvandan təchizat almağa başladığı il',
+          'story.f3.label':'Fermadan Fincanadək','story.f3.desc':'Hasıllatdan əllərinizə çatana qədər maksimum müddət',
+
+          'ing.label':'Şəffaflıq','ing.heading':'Heç nə gizli deyil.<br>Heç nə süni deyil.','ing.sub':'Hər tərkibi sadalayırıq. Hər birini qəsdən seçirik.',
+          'ing.c1.name':'Yüksəkdağlıq Çayı','ing.c1.desc':'2.400 m yüksəkliyindəki tək mənşəli bağlarda əl ilə yığılır. Soyuq gecələr pollifenolları artırır və acılığı azaldır.','ing.c1.origin':'Alishan, Tayvan',
+          'ing.c2.name':'Üzvi Tam Süd','ing.c2.desc':'Tək sertifikatlı üzvi süd fermasından. Heç vaxt UHT, heç vaxt homojenizasiya. Yağ miqdarı lətafəti başqa heç nəyin edə bilməyəcəyi şəkildə daşıyır.','ing.c2.origin':'Yerli Ferma, Hər Gün',
+          'ing.c3.name':'Əl İlə Yuvarlaqlaşdırılmış Tapioka','ing.c3.desc':'Hər səhər təzə hazırlanır. Xam qamış şəkər şərbətində dörd saat yavaş-yavaş bişirilir. Bişirildikdən 2 saat ərzində təqdim edilir.','ing.c3.origin':'Daxili İstehsal, Hər Gün',
+          'ing.c4.name':'Xam Çöl Balı','ing.c4.desc':'Fermentləri qorumaq üçün süzülmədən soyuq qablaşdırılır. Əsas şirinləşdirici kimi istifadə edilir.','ing.c4.origin':'Süzülmədən, Soyuq Qablaşdırılmış',
+
+          'ticker.t1':'10.000+ MÜŞTƏRİ SEVİR','ticker.t2':'4.9 ★ ORTALAMA REYTİNQ','ticker.t3':'VOGUE ASIA\'DA YAYIMLANIB','ticker.t4':'2024-ÜN ƏN YAXŞI QABARCIQLI ÇAYI','ticker.t5':'2 MİLYONDAN ÇOXU TİKTOK GÖRÜNTÜLƏMƏSİ',
+          'social.label':'İcma','social.heading':'İnsanlar danışır.','social.cta':'Anınızı paylaşın → <span>@aurumtea</span>',
+          'ugc.v1':'"Bu, həyatımda içdiyim ən yaxşı qabarcıqlı çaydır."',
+          'ugc.r1':'"Klassik Süd Çayı hər şeydən fərqlidir. Nə fərqli etdiklərini bilmirəm, amma bu həftə dörd dəfə gəldim."','ugc.r1name':'SOFİYA L. — TƏSDİQLƏNMİŞ MÜŞTƏRİ',
+          'ugc.r2':'"Nəhayət keyfiyyəti ciddi qəbul edən bir brend. Tərkiblər həqiqi olduqda fərqi həqiqətən hiss etmək olar."','ugc.r2name':'CEYHUN K. — TƏSDİQLƏNMİŞ MÜŞTƏRİ',
+          'ugc.v2':'"Çiyələk Matcha, fotoqrafiya etdiyim ən gözəl içkidir."',
+          'ugc.r3':'"Tünd Kakao möhtəşəmdir. Bir fincan içindəki lüks desert kimi dadlanır. Gözləntiləimi tamamilə dəyişdi."','ugc.r3name':'ELŞƏN T. — TƏSDİQLƏNMİŞ MÜŞTƏRİ',
+          'ugc.v3':'"AURUM üçün 45 dəqiqə sürüb getdim. Hər dəqiqəyə dəydi."',
+
+          'builder.label':'Fərdiləşdir','builder.heading':'Mükəmməl fincanınızı<br>qurun.',
+          'builder.step1':'Əsası seçin','builder.step2':'Şirinlik səviyyəsi','builder.step3':'Buz səviyyəsi',
+          'builder.base.classic':'Klassik Süd Çayı','builder.base.matcha':'Matcha','builder.base.fruit':'Meyvə Çayı','builder.base.cocoa':'Tünd Kakao',
+          'builder.ice.none':'Buzsuz','builder.ice.less':'Az Buz','builder.ice.regular':'Normal','builder.ice.extra':'Çox Buz',
+          'builder.preview.label':'Fincanınız','builder.prev.base':'Əsas','builder.prev.sweet':'Şirinlik','builder.prev.ice':'Buz',
+          'builder.orderbtn':'Bu Fincanı Sifariş Et →',
+
+          'craft.label':'Rəqəmlərə görə','craft.heading':'Vəsvəsəkar<br>dəqiqlik.',
+          'craft.s1':'İnci bişirmə vaxtı, hər gün','craft.s2':'Dəqiq dəmləmə temperaturu','craft.s3':'Fermadan fincanadək, həmişə','craft.s4':'Süni ləzzət, heç vaxt',
+          'craft.quote':'"Bağçadan fincanadək<br>48 saat içində."',
+          'craft.body':'Yarpaqlarımız Tayvanın Alishan və Lishan bağlarında yığılır — sonra 48 saat ərzində hava yolu ilə gətirilir. Soyuq saxlanma yoxdur. Təzəlikdə güzəşt yoxdur. Bu, AURUM standartıdır.',
+          'craft.origin.label':'Mənşə','craft.origin.name':'Alishan, Tayvan — 2.400m','craft.origin.sub':'Yüksəkdağlıq tək mənşəli çay bağları',
+
+          'cta.eyebrow':'Fincanınız sizi gözləyir','cta.heading':'Sənətkarlığın<br>dadını çıxarın.','cta.sub':'Mükəmməl fincanınızı sifariş edin. Təzə. Həmişə.',
+          'cta.body':'Mağazada və çatdırılmayla mövcuddur. Hər fincan sifarişlə hazırlanır, əvvəlcədən deyil.',
+          'cta.primary':'Fincanınızı Qurun →','cta.secondary':'Bütün dadları araşdırın',
+
+          'footer.menu':'Menyu','footer.locations':'Məntəqələr','footer.press':'Mətbuat','footer.copy':'© 2025 Aurum Tea. Niyyətlə yaradılmışdır.',
+        },
+
+        ru: {
+          'nav.drinks':'Напитки','nav.story':'Наша история','nav.ingredients':'Состав',
+          'nav.community':'Сообщество','nav.order':'Заказ','nav.cta':'Заказать сейчас',
+
+          'b1.eyebrow':'Представляем','b1.tagline':'Создан в каждом слое.',
+          'b1.body':'Где древняя чайная культура встречает современное мастерство.<br>Каждая чашка — ритуал. Каждый глоток — история.',
+          'b2.eyebrow':'Мастерство','b2.heading':'Точная работа,<br>слой за слоем.',
+          'b2.body':'Каждая чашка начинается с единственного выбора: лучшие чайные листья, отобранные вручную в высокогорных садах Тайваня.',
+          'b2.li1':'Отборные листья единственного происхождения','b2.li2':'Заварено при точной температуре 85°C','b2.li3':'Никаких ярлыков. Никаких компромиссов.',
+          'b3.eyebrow':'Жемчуг','b3.heading':'Каждая жемчужина<br>рассказывает историю.',
+          'b3.body':'Скручиваются вручную каждый день. Варятся на медленном огне четыре часа. Тапиоковые жемчужины с непревзойдённой текстурой.',
+          'b3.li1':'Скручиваются вручную каждое утро','b3.li2':'4 часа медленной варки для идеальной текстуры','b3.li3':'Подаются в течение 2 часов после приготовления',
+          'b4.eyebrow':'Состав','b4.heading':'Ингредиенты,<br>которые можно почувствовать.',
+          'b4.body':'Премиальный тайваньский чай. Органическое цельное молоко. Жемчуг ручной работы. Натуральные фруктовые концентраты.',
+          'b4.chip1':'Высокогорный чай Тайваня','b4.chip2':'Органическое цельное молоко','b4.chip3':'Тапиока ручной работы','b4.chip4':'Сезонные фрукты',
+          'b5.eyebrow':'Результат','b5.heading':'Почувствуйте<br>вкус мастерства.','b5.tagline':'Закажите свою идеальную чашку.',
+          'b5.primary':'Создать свою чашку →','b5.secondary':'Исследовать все вкусы ↓',
+
+          'drinks.label':'Авторские напитки','drinks.heading':'Наши три<br>одержимости.',
+          'drinks.note':'Каждый напиток — это исследование сдержанности, созданное путём бесконечных улучшений до состояния идеала.',
+          'drinks.c1.tag':'Фирменный','drinks.c1.name':'Классический<br>молочный чай','drinks.c1.why':'Напиток, который нас определил. Сбалансированный, насыщенный и невероятно гладкий — чашка, которая вознаграждает терпение.',
+          'drinks.c2.tag':'Сезонный','drinks.c2.name':'Клубничная<br>матча','drinks.c2.why':'Яркий контраст в каждом глотке. Земная роскошь матча высшего сорта сталкивается со спелой клубникой, согретой солнцем.',
+          'drinks.c3.tag':'Индульгенция','drinks.c3.name':'Тёмное<br>какао','drinks.c3.why':'Горько-сладкий. Непростительно богатый. Напиток для тех редких моментов, когда ничто меньшее не подойдёт.',
+          'drinks.link.text':'Полное меню и создайте свою идеальную чашку','drinks.link.arr':'Заказать сейчас',
+
+          'story.label':'Наша история','story.pull':'"Мы открыли не чайный магазин.<br>Мы открыли ритуал."',
+          'story.p1':'AURUM начался с одной одержимости: почему баблти — один из самых любимых напитков Азии — так редко оправдывает свой потенциал? Мы решили ответить на этот вопрос через источники, а не через сокращения.',
+          'story.p2':'Каждый используемый нами лист собирается вручную в садах выше 2000 метров в центральном Тайване. На такой высоте холодные ночи замедляют рост и концентрируют вкус в нечто, что невозможно воспроизвести на уровне моря.',
+          'story.p3':'Наши жемчужины скручиваются вручную каждое утро. Молоко поступает с одной органической фермы. Ничто не готовится накануне. Каждая чашка — это обещание AURUM — или это вообще не чашка.',
+          'story.facts':'Цифры','story.f1.label':'Высота','story.f1.desc':'Высота наших чайных садов над уровнем моря',
+          'story.f2.label':'С момента основания','story.f2.desc':'Год, когда наша семья-основатель начала закупки на Тайване',
+          'story.f3.label':'От фермы до чашки','story.f3.desc':'Максимальное время от сбора урожая до ваших рук',
+
+          'ing.label':'Прозрачность','ing.heading':'Ничего скрытого.<br>Ничего искусственного.','ing.sub':'Мы указываем каждый ингредиент. Каждый выбираем намеренно.',
+          'ing.c1.name':'Высокогорный чай','ing.c1.desc':'Вручную собран в садах единственного происхождения на высоте 2400 м. Холодные ночи усиливают полифенолы и уменьшают горечь.','ing.c1.origin':'Алишань, Тайвань',
+          'ing.c2.name':'Органическое цельное молоко','ing.c2.desc':'Из единственной сертифицированной органической фермы. Никогда UHT, никогда гомогенизированное. Жирность несёт вкус так, как ничто другое не может.','ing.c2.origin':'Местная ферма, ежедневно',
+          'ing.c3.name':'Тапиока ручной работы','ing.c3.desc':'Готовится свежей каждое утро. Варится на медленном огне 4 часа в сиропе из тростникового сахара. Подаётся в течение 2 часов.','ing.c3.origin':'Собственное производство, ежедневно',
+          'ing.c4.name':'Сырой луговой мёд','ing.c4.desc':'Нефильтрованный и холодно упакованный для сохранения ферментов и цветочной сложности. Используется как основной подсластитель.','ing.c4.origin':'Нефильтрованный, холодная упаковка',
+
+          'ticker.t1':'ЛЮБИМЫЙ 10 000+ КЛИЕНТАМИ','ticker.t2':'РЕЙТИНГ 4.9 ★','ticker.t3':'ПРЕДСТАВЛЕН В VOGUE ASIA','ticker.t4':'ЛУЧШИЙ БАБЛ-ТИ 2024','ticker.t5':'БОЛЕЕ 2 МЛН ПРОСМОТРОВ В TIKTOK',
+          'social.label':'Сообщество','social.heading':'Люди говорят.','social.cta':'Поделитесь своим моментом → <span>@aurumtea</span>',
+          'ugc.v1':'"Это буквально лучший бабл-ти, который я пробовал в своей жизни."',
+          'ugc.r1':'"Классический молочный чай ни на что не похож. Не знаю, что они делают иначе, но я возвращался четыре раза за эту неделю."','ugc.r1name':'СОФЬЯ Л. — ПОДТВЕРЖДЁННЫЙ ПОКУПАТЕЛЬ',
+          'ugc.r2':'"Наконец-то бренд, который серьёзно относится к качеству. Разницу реально чувствуешь, когда ингредиенты настоящие."','ugc.r2name':'ДЖЕЙМС К. — ПОДТВЕРЖДЁННЫЙ ПОКУПАТЕЛЬ',
+          'ugc.v2':'"Клубничная матча — самый красивый напиток, который я когда-либо фотографировал."',
+          'ugc.r3':'"Тёмное какао — это нечто. Вкус как роскошный десерт в чашке. Полностью изменил моё представление о бабл-ти."','ugc.r3name':'АЛЕКСЕЙ Т. — ПОДТВЕРЖДЁННЫЙ ПОКУПАТЕЛЬ',
+          'ugc.v3':'"Я ехал 45 минут ради AURUM. Оно того стоило."',
+
+          'builder.label':'Настройте','builder.heading':'Создайте свою<br>идеальную чашку.',
+          'builder.step1':'Выберите основу','builder.step2':'Уровень сладости','builder.step3':'Уровень льда',
+          'builder.base.classic':'Классический молочный чай','builder.base.matcha':'Матча','builder.base.fruit':'Фруктовый чай','builder.base.cocoa':'Тёмное какао',
+          'builder.ice.none':'Без льда','builder.ice.less':'Мало льда','builder.ice.regular':'Обычный','builder.ice.extra':'Много льда',
+          'builder.preview.label':'Ваша чашка','builder.prev.base':'Основа','builder.prev.sweet':'Сладость','builder.prev.ice':'Лёд',
+          'builder.orderbtn':'Заказать эту чашку →',
+
+          'craft.label':'В цифрах','craft.heading':'Маниакальная<br>точность.',
+          'craft.s1':'Время варки жемчужин, ежедневно','craft.s2':'Точная температура заваривания','craft.s3':'От фермы до чашки, всегда','craft.s4':'Искусственных ароматизаторов, никогда',
+          'craft.quote':'"От сада до чашки<br>за 48 часов."',
+          'craft.body':'Наши листья собираются в высокогорных садах Алишань и Лишань на Тайване — затем доставляются самолётом в течение 48 часов. Никакого холодного хранения. Никакого компромисса со свежестью. Это стандарт AURUM.',
+          'craft.origin.label':'Происхождение','craft.origin.name':'Алишань, Тайвань — 2400м','craft.origin.sub':'Высокогорные сады чая единственного происхождения',
+
+          'cta.eyebrow':'Ваша чашка ждёт','cta.heading':'Почувствуйте<br>вкус мастерства.','cta.sub':'Закажите свою идеальную чашку. Свежую. Всегда.',
+          'cta.body':'Доступно в магазине и с доставкой. Каждая чашка готовится под заказ, никогда заранее.',
+          'cta.primary':'Создать свою чашку →','cta.secondary':'Исследовать все вкусы',
+
+          'footer.menu':'Меню','footer.locations':'Адреса','footer.press':'Пресса','footer.copy':'© 2025 Aurum Tea. Создан с намерением.',
+        },
+
+        en: {
+          'nav.drinks':'Drinks','nav.story':'Story','nav.ingredients':'Ingredients',
+          'nav.community':'Community','nav.order':'Order','nav.cta':'Order Now',
+
+          'b1.eyebrow':'Introducing','b1.tagline':'Crafted in every layer.',
+          'b1.body':'Where ancient tea culture meets modern artistry.<br>Each cup — a ritual. Each sip — a story.',
+          'b2.eyebrow':'The Craft','b2.heading':'Precision-crafted,<br>layer by layer.',
+          'b2.body':'Every cup begins with a single choice: the finest hand-selected tea leaves, sourced from high-altitude Taiwanese gardens.',
+          'b2.li1':'Hand-selected single-origin leaves','b2.li2':'Brewed at exact 85°C for clarity','b2.li3':'Zero shortcuts. Zero compromise.',
+          'b3.eyebrow':'The Pearl','b3.heading':'Every pearl<br>tells a story.',
+          'b3.body':'Hand-rolled daily. Slow-cooked for four hours. Tapioca pearls with an unmistakable chew — soft outside, resilient within.',
+          'b3.li1':'Hand-rolled every morning','b3.li2':'4-hour slow cook for perfect texture','b3.li3':'Served within 2 hours of cooking',
+          'b4.eyebrow':'The Ingredients','b4.heading':'Ingredients<br>you can taste.',
+          'b4.body':'Premium Taiwanese tea. Organic whole milk. Hand-rolled pearls. Natural fruit concentrates. No artificial flavors — ever.',
+          'b4.chip1':'Taiwan High-Mountain Tea','b4.chip2':'Organic Whole Milk','b4.chip3':'Artisan Tapioca','b4.chip4':'Seasonal Fruit',
+          'b5.eyebrow':'The Result','b5.heading':'Taste the<br>craft.','b5.tagline':'Order your perfect cup.',
+          'b5.primary':'Build Your Cup →','b5.secondary':'Explore all flavours ↓',
+
+          'drinks.label':'Signature Drinks','drinks.heading':'Our three<br>obsessions.',
+          'drinks.note':'Each drink is a study in restraint — crafted until nothing can be removed, and everything remains.',
+          'drinks.c1.tag':'Signature','drinks.c1.name':'Classic<br>Milk Tea','drinks.c1.why':'The drink that defined us. Balanced, deep, and impossibly smooth — a cup that rewards patience.',
+          'drinks.c2.tag':'Seasonal','drinks.c2.name':'Strawberry<br>Matcha','drinks.c2.why':'Vivid contrast in every sip. The earthiness of Grade A matcha collides with ripe, sun-warm strawberry.',
+          'drinks.c3.tag':'Indulgent','drinks.c3.name':'Dark<br>Cocoa','drinks.c3.why':'Bittersweet. Unapologetically rich. A drink built for the rare moment when nothing less will do.',
+          'drinks.link.text':'View full menu & build your perfect cup','drinks.link.arr':'Order Now',
+
+          'story.label':'Our Story','story.pull':'"We didn\'t open a tea shop.<br>We opened a ritual."',
+          'story.p1':'AURUM began with a single obsession: why does bubble tea — one of Asia\'s most beloved drinks — so rarely live up to its potential? We set out to answer that question with sourcing, not shortcuts.',
+          'story.p2':'Every leaf we use is hand-picked from gardens above 2,000 metres in central Taiwan. At that altitude, cold nights slow growth and concentrate flavour into something you can\'t replicate at sea level.',
+          'story.p3':'Our pearls are rolled by hand every morning. Our milk is sourced from a single organic dairy. Nothing is made the day before. Every cup is AURUM\'s promise — or it isn\'t a cup at all.',
+          'story.facts':'The Numbers','story.f1.label':'Altitude','story.f1.desc':'Height of our Alishan tea gardens above sea level',
+          'story.f2.label':'Since','story.f2.desc':'The year our founding family began sourcing from Taiwan',
+          'story.f3.label':'Farm to Cup','story.f3.desc':'Maximum time from harvest to your hands',
+
+          'ing.label':'Transparency','ing.heading':'Nothing hidden.<br>Nothing artificial.','ing.sub':'We list every ingredient. We source every one intentionally.',
+          'ing.c1.name':'High-Mountain Tea','ing.c1.desc':'Hand-picked from single-origin gardens at 2,400m. Cold nights intensify polyphenols and reduce bitterness — no blending, no compromise.','ing.c1.origin':'Alishan, Taiwan',
+          'ing.c2.name':'Organic Whole Milk','ing.c2.desc':'Sourced from a single certified organic dairy. Never UHT, never homogenized. The fat content carries flavour the way nothing else can.','ing.c2.origin':'Local Dairy, Daily',
+          'ing.c3.name':'Hand-Rolled Tapioca','ing.c3.desc':'Made fresh every morning. Slow-cooked for four hours in raw cane sugar syrup. Served within two hours — never refrigerated, never reheated.','ing.c3.origin':'Made In-House, Daily',
+          'ing.c4.name':'Raw Wildflower Honey','ing.c4.desc':'Unfiltered and cold-packed to preserve enzymes and floral complexity. Used as our primary sweetener — never refined sugar as a base.','ing.c4.origin':'Unfiltered, Cold-Packed',
+
+          'ticker.t1':'LOVED BY 10,000+ CUSTOMERS','ticker.t2':'4.9 ★ AVERAGE RATING','ticker.t3':'FEATURED IN VOGUE ASIA','ticker.t4':'BEST BUBBLE TEA 2024','ticker.t5':'OVER 2M TIKTOK VIEWS',
+          'social.label':'Community','social.heading':'People are talking.','social.cta':'Share your moment → <span>@aurumtea</span>',
+          'ugc.v1':'"This is genuinely the best bubble tea I\'ve ever had in my life."',
+          'ugc.r1':'"The Classic Milk Tea is unlike anything you\'ve tried before. I\'ve been back four times this week."','ugc.r1name':'SOPHIE L. — VERIFIED CUSTOMER',
+          'ugc.r2':'"Finally a bubble tea brand that takes quality seriously. You can actually taste the difference when the ingredients are real."','ugc.r2name':'JAMES K. — VERIFIED CUSTOMER',
+          'ugc.v2':'"The Strawberry Matcha is the most beautiful drink I\'ve ever photographed."',
+          'ugc.r3':'"Dark Cocoa is extraordinary. It tastes like a luxury dessert in a cup. Completely changed my expectation of what bubble tea can be."','ugc.r3name':'ALEX T. — VERIFIED CUSTOMER',
+          'ugc.v3':'"I drove 45 minutes just for AURUM. It was worth every minute."',
+
+          'builder.label':'Customise','builder.heading':'Build your<br>perfect cup.',
+          'builder.step1':'Choose your base','builder.step2':'Sweetness level','builder.step3':'Ice level',
+          'builder.base.classic':'Classic Milk Tea','builder.base.matcha':'Matcha','builder.base.fruit':'Fruit Tea','builder.base.cocoa':'Dark Cocoa',
+          'builder.ice.none':'No Ice','builder.ice.less':'Less Ice','builder.ice.regular':'Regular','builder.ice.extra':'Extra Ice',
+          'builder.preview.label':'Your Cup','builder.prev.base':'Base','builder.prev.sweet':'Sweetness','builder.prev.ice':'Ice',
+          'builder.orderbtn':'Order This Cup →',
+
+          'craft.label':'By the numbers','craft.heading':'Obsessive<br>precision.',
+          'craft.s1':'Pearl cook time, daily','craft.s2':'Exact brew temperature','craft.s3':'Farm to cup, always','craft.s4':'Artificial flavours, ever',
+          'craft.quote':'"From garden to cup<br>in 48 hours."',
+          'craft.body':'Our leaves are harvested in the high-altitude gardens of Alishan and Lishan, Taiwan — then air-freighted within 48 hours. No cold storage. No compromise on freshness. That\'s the AURUM standard.',
+          'craft.origin.label':'Origin','craft.origin.name':'Alishan, Taiwan — 2,400m','craft.origin.sub':'High-mountain single-origin tea gardens',
+
+          'cta.eyebrow':'Your cup awaits','cta.heading':'Taste the<br>craft.','cta.sub':'Order your perfect cup. Fresh. Always.',
+          'cta.body':'Available for in-store and delivery. Every cup made to order, never in advance.',
+          'cta.primary':'Build Your Cup →','cta.secondary':'Explore all flavours',
+
+          'footer.menu':'Menu','footer.locations':'Locations','footer.press':'Press','footer.copy':'© 2025 Aurum Tea. Crafted with intention.',
+        }
+      };
+
+      let currentLang = localStorage.getItem('aurum-lang') || 'az';
+
+      function applyLang(lang) {
+        currentLang = lang;
+        localStorage.setItem('aurum-lang', lang);
+        document.documentElement.lang = lang;
+        const dict = T[lang];
+
+        // Update plain text elements
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key] !== undefined) el.textContent = dict[key];
+        });
+
+        // Update HTML elements (contain <br> or <span>)
+        document.querySelectorAll('[data-i18n-html]').forEach(el => {
+          const key = el.getAttribute('data-i18n-html');
+          if (dict[key] !== undefined) el.innerHTML = dict[key];
+        });
+
+        // Update lang buttons
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.lang === lang);
+        });
+
+        // Update preview panel values to match new language
+        updatePreview();
+      }
+
+      // Attach lang switcher events
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+      });
+
+      // Apply saved or default language on load
+      applyLang(currentLang);
+
+      // ── ORDER BUILDER ────────────────────────
+      const builderState = {
+        base: 'Classic Milk Tea',
+        sweetness: 75,
+        ice: 'Regular'
+      };
+
+      // Liquid colors per base
+      const liquidColors = {
+        'Classic Milk Tea': ['rgba(200,140,60,.4)',  'rgba(120,70,20,.7)'],
+        'Matcha':           ['rgba(80,150,70,.4)',   'rgba(40,100,40,.7)'],
+        'Fruit Tea':        ['rgba(200,80,100,.4)',  'rgba(160,40,60,.7)'],
+        'Dark Cocoa':       ['rgba(100,50,20,.5)',   'rgba(50,20,5,.8)'],
+      };
+
+      function updatePreview() {
+        const dict = T[currentLang] || T.az;
+        const baseLabel = dict['builder.base.' + builderState.base] || builderState.base;
+        const iceLabel  = dict['builder.ice.'  + builderState.ice]  || builderState.ice;
+        document.getElementById('prev-base').textContent  = baseLabel;
+        document.getElementById('prev-sweet').textContent = builderState.sweetness + '%';
+        document.getElementById('prev-ice').textContent   = iceLabel;
+        document.getElementById('sweetness-display').textContent = builderState.sweetness + '%';
+
+        // Update cup liquid colour
+        const cols = liquidColors[builderState.base] || liquidColors['Classic Milk Tea'];
+        const topStop = document.getElementById('liquid-top');
+        const botStop = document.getElementById('liquid-bot');
+        if (topStop) topStop.setAttribute('stop-color', cols[0]);
+        if (botStop) botStop.setAttribute('stop-color', cols[1]);
+      }
+
+      // Pill click handling
+      document.querySelectorAll('.b-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          const group = pill.dataset.group;
+          document.querySelectorAll(`.b-pill[data-group="${group}"]`)
+            .forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          builderState[group] = pill.dataset.val;
+          updatePreview();
+        });
+      });
+
+      // Sweetness slider
+      const slider = document.getElementById('sweetness-slider');
+      if (slider) {
+        slider.addEventListener('input', () => {
+          builderState.sweetness = parseInt(slider.value);
+          updatePreview();
+        });
+      }
+
+      // Update reveal observer to include new sections
+      const revealEls2 = document.querySelectorAll(
+        '.ing-card, .ugc-card, .story-fact, .story-pull, .story-body, ' +
+        '.drink-card, .builder-step, .builder-preview'
+      );
+      const observer2 = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.transition = 'opacity .7s ease, transform .7s ease';
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+            observer2.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+      revealEls2.forEach((el, i) => {
+        el.style.opacity   = '0';
+        el.style.transform = 'translateY(22px)';
+        el.style.transitionDelay = (i % 4) * 70 + 'ms';
+        observer2.observe(el);
+      });
+
+    })();
+  </script>
+</body>
+</html>
